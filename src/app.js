@@ -14,7 +14,7 @@ const jobs=p=>p.roles.map((r,i)=>i&&/^[A-Z][a-z]/.test(r)&&!r.startsWith('PhD')?
 const path=()=>S.path||(finished()?score(S.ans)[0].k:'');
 const VIEWS={quiz:'Questions',paths:'Careers',plan:'Plan',summary:'Summary'};
 const TAG={ee:'Engineering',cd:'Cross-Disciplinary',pip:'Practice'};
-let two=false,picking=0;
+let two=false;
 let toastT,before=null;
 // Pass the previous plan to offer Undo with the message.
 function say(m,prev){const l=$('#live');before=prev||null;l.innerHTML=`<span>${esc(m)}</span>${prev?'<button data-a="undo">Undo</button>':''}`;clearTimeout(toastT);toastT=setTimeout(()=>{if(l.contains(document.activeElement))return;l.textContent='';before=null;},prev?9000:2600);}
@@ -23,21 +23,22 @@ const copyPlan=()=>S.plan.map(i=>({...i}));
 
 // Every career path ranked by share of points, with the one being read highlighted.
 function ranked(R,sel){return `<ol class="rank-l">${R.map(r=>`<li><button id="lane-${r.k}" data-a="path" data-v="${r.k}" aria-pressed="${r.k===sel}"><span>${PATHS[r.k].n}</span><b>${r.pct}%</b><i aria-hidden="true">${r.pct?`<u style="width:${r.pct}%"></u>`:""}</i></button></li>`).join('')}</ol>`;}
+const actsHTML=()=>`<div class="acts"><button class="btn" id="next" data-a="next" aria-disabled="${!S.ans[S.q].length}">${S.q===QS.length-1?'See your careers':'Next'}</button><button class="txt soft" id="two" data-a="two" aria-pressed="${two}">${two?'Pick just one':'Torn? Pick two'}</button>${two?'<span class="soft small">Your second choice counts for a third</span>':''}</div>`;
 function optsHTML(qi){const q=QS[qi],a=S.ans[qi];return `<div class="opts" role="group" aria-label="Answers">${q.o.map((o,i)=>{const r=a.indexOf(i)+1;return `<button class="opt" id="opt-${i}" data-a="pick" data-v="${i}" data-r="${r||''}" aria-pressed="${!!r}"><span>${o[0]}</span>${two&&r?`<span class="rank">${r===1?'First':'Second'}</span>`:''}</button>`;}).join('')}</div>`;}
 const rowsOf=ans=>Object.fromEntries(score(ans).map(r=>[r.k,r]));
 
 const V={
-home(){const fin=finished(),i=S.ans.findIndex(a=>!a.length),n=S.ans.filter(a=>a.length).length;
+home(){const fin=finished(),i=S.q,n=S.ans.filter(a=>a.length).length;
  return `<div class="wrap hero"><div><h1 tabindex="-1">Find a BME career that fits, then plan your depth courses</h1>
  <p class="lead">${fin?'Your answers and plan stay here until you close this tab':'Answer eight quick questions. You get your closest career paths and a draft plan for all 21 depth credits.'}</p>
  ${fin?`<div class="row"><button class="btn" data-a="go" data-v="${S.plan.length?'plan':'paths'}">${S.plan.length?'Open your plan':'See your careers'}</button><button class="txt" data-a="reset">Start over</button></div>`:`<button class="txt" data-a="go" data-v="plan">${S.plan.length?'Open your plan':'I already know my path'}</button>${n?' <button class="txt" style="margin-left:20px" data-a="reset">Start over</button>':''}`}</div>
  ${fin?`<section aria-label="Your careers"><h2 class="s">Your closest career paths</h2>${ranked(score(S.ans),score(S.ans)[0].k)}</section>`
- :`<section class="first" aria-label="Question ${i+1}"><p class="soft small">${n?`${n} of 8 answered`:'Question 1 of 8'}</p><h2>${QS[S.q=i].t}</h2>${optsHTML(i)}</section>`}</div>`;},
+ :`<section class="first" aria-label="Question ${i+1}"><p class="soft small">Question ${i+1} of 8</p><h2>${QS[i].t}</h2>${optsHTML(i)}${actsHTML()}</section>`}</div>`;},
 
-quiz(){const q=QS[S.q],a=S.ans[S.q],last=S.q===QS.length-1;
+quiz(){const q=QS[S.q],a=S.ans[S.q];
  return `<div class="wrap quiz"><div class="prog">${S.q?'<button class="txt" data-a="back">Back</button>':''}<div aria-hidden="true"><i style="width:${(S.q+1)/QS.length*100}%"></i></div><span>${S.q+1} of ${QS.length}</span></div>
  <h1 tabindex="-1">${q.t}</h1>${q.c?`<p class="soft">${q.c}</p>`:''}${optsHTML(S.q)}
- <div class="acts">${a.length?`<button class="btn" id="next" data-a="next">${last?'See your careers':'Next'}</button>`:''}<button class="txt soft" id="two" data-a="two" aria-pressed="${two}">${two?'Pick just one':'Torn? Pick two'}</button>${two?'<span class="soft small">Your second choice counts for a third</span>':''}</div></div>`;},
+ ${actsHTML()}</div>`;},
 
 paths(){
  const fin=finished(),R=fin?score(S.ans):KEYS.map(k=>({k,pct:0})),rows=rowsOf(S.ans),sel=path()||'MD',p=PATHS[sel],[a,b]=R,gap=a.pct-b.pct,near=fin&&gap<=8,other=sel===a.k?b.k:a.k;
@@ -167,7 +168,7 @@ function nav(){const v=S.view==='story'?'summary':S.view;$('#nav').innerHTML=Obj
 function render(focus){if(!V[S.view])S.view='home';main.innerHTML=V[S.view]();nav();save();
  if(focus==='top'){scrollTo(0,0);const h=main.querySelector('[tabindex="-1"]');if(h)h.focus({preventScroll:true});$('#nav [aria-current]')?.scrollIntoView({block:'nearest',inline:'center'});}
  else if(focus)document.getElementById(focus)?.focus({preventScroll:true});}
-function go(v){clearTimeout(picking);picking=0;two=false;hush();S.view=v;if(v==='quiz'&&!finished()){const i=S.ans.findIndex(a=>!a.length);S.q=i;}two=v==='quiz'&&S.ans[S.q].length===2;render('top');}
+function go(v){two=false;hush();S.view=v;if((v==='quiz'||v==='home')&&!finished()){const i=S.ans.findIndex(a=>!a.length);S.q=i;}two=S.ans[S.q].length===2;render('top');}
 function refreshPlan(focus){if(S.view!=='plan'){const y=scrollY;render(focus);scrollTo(0,y);return;}
  const el=$('#courses');el.querySelector('summary').textContent=S.plan.length?'Add or swap a course':'Choose courses myself';const y=el.getBoundingClientRect().top;$('#top').innerHTML=planTop();$('#board').innerHTML=boardHTML();
  $('#list').innerHTML=listHTML();if(y<innerHeight/2)scrollBy(0,el.getBoundingClientRect().top-y);save();if(focus)document.getElementById(focus)?.focus({preventScroll:true});}
@@ -176,15 +177,14 @@ ed.addEventListener('close',()=>{document.getElementById(blkId(edK))?.focus();})
 
 const A={
  go,
- // One click answers and moves on. In "pick two" mode the Next button moves on instead.
- pick(v){v=+v;if(picking)return;const a=S.ans[S.q],i=a.indexOf(v);S.path='';
-  if(two){if(i>=0)a.splice(i,1);else if(a.length<2)a.push(v);else a[1]=v;render('opt-'+v);return;}
-  S.ans[S.q]=[v];if(S.view==='home'){S.view='quiz';A.next();return;}
-  render('opt-'+v);picking=setTimeout(()=>{picking=0;if(S.view==='quiz')A.next();},260);},
+ // Choosing only selects. Next is always what moves on.
+ pick(v){v=+v;const a=S.ans[S.q],i=a.indexOf(v);S.path='';
+  if(i>=0)a.splice(i,1);else if(!two)S.ans[S.q]=[v];else if(a.length<2)a.push(v);else a[1]=v;
+  const y=scrollY;render('opt-'+v);scrollTo(0,y);},
  two(){two=!two;if(!two)S.ans[S.q].length=Math.min(1,S.ans[S.q].length);render('two');},
  show1(){two=S.ans[S.q].length===2;render('top');},
- next(){if(!S.ans[S.q].length)return;if(S.q<QS.length-1){S.q++;A.show1();}else{const i=S.ans.findIndex(a=>!a.length);if(i>=0){S.q=i;A.show1();say('This question still needs an answer');return;}two=false;S.view='paths';S.cmp='';render('top');}},
- back(){clearTimeout(picking);picking=0;S.q--;A.show1();},
+ next(){if(!S.ans[S.q].length){say('Choose an answer first');return;}S.view='quiz';if(S.q<QS.length-1){S.q++;A.show1();}else{const i=S.ans.findIndex(a=>!a.length);if(i>=0){S.q=i;A.show1();say('This question still needs an answer');return;}two=false;S.view='paths';S.cmp='';render('top');}},
+ back(){S.q--;A.show1();},
  edit(v){S.q=+v;S.view='quiz';A.show1();},
  path(v){S.path=v;S.cmp='';if(S.view!=='paths'){S.view='paths';render('top');return;}const y=scrollY;render('lane-'+v);scrollTo(0,y);const h=$('#pathh');if(h.getBoundingClientRect().top>innerHeight*.75){h.scrollIntoView();h.focus({preventScroll:true});}},
  planfor(v){S.path=v;S.cmp='';S.view='plan';S.f.track='';render('top');},
@@ -213,7 +213,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='ft'||t.id==='fw'){S.f[t.id==='ft'?'track':'term']=t.value;S.f.n=8;$('#list').innerHTML=listHTML();}
  if(t.dataset.e){hush();const i=S.plan.find(x=>x.k===edK);let v=t.value;if(t.dataset.e==='cr'){v=Math.round(parseFloat(v)*2)/2;v=Math.min(+t.max,Math.max(.5,v||.5));}i[t.dataset.e]=v;if(i.k==='MDP'&&i.b==='pip')i.cr=Math.min(3,i.cr);refreshPlan();ed.innerHTML=editHTML(edK);document.getElementById(t.id)?.focus();}
 });
-document.addEventListener('keydown',e=>{if(S.view==='quiz'&&!picking&&/^[1-5]$/.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&QS[S.q].o[e.key-1])A.pick(e.key-1);});
+document.addEventListener('keydown',e=>{if(S.view==='quiz'&&/^[1-5]$/.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&QS[S.q].o[e.key-1])A.pick(e.key-1);});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='fq'){S.f.q=t.value;S.f.n=8;$('#list').innerHTML=listHTML();}if(t.dataset.s){S.story[t.dataset.s]=t.value;$('#drafts').innerHTML=draft(S.len);save();}});
 document.addEventListener('submit',e=>{
  if(e.target.id!=='own')return;e.preventDefault();const c=$('#oc').value.trim().toUpperCase(),n=$('#on').value.trim();if(!c)return;
