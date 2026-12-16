@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BME Career Pathways Explorer (unofficial prototype)</title>
+<meta name="description" content="Answer eight questions to see which BME careers fit you, then draft a plan for your 21 depth credits. An unofficial student prototype.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Cpath d='M8 11h16' stroke='%23FFE99A' stroke-width='4'/%3E%3Cpath d='M8 21h9' stroke='%23BFDCF8' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* White page, black type. Pastel yellow and blue only mark a selection or a requirement. */
+:root{--ink:#000;--soft:#636363;--line:#E6E6E6;--edge:#8C8C8C;--wash:#F6F6F6;--yellow:#FFE99A;--blue:#BFDCF8;--grey:#E8E8E8;--r:8px;--ease:cubic-bezier(.22,1,.36,1);color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;accent-color:#000}
+body{margin:0;background:#fff;color:var(--ink);font:400 1rem/1.5 'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;overflow-anchor:none}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}ul,ol{list-style:none}
+h1,h2{font-weight:500;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:2.5rem}h2{font-size:1.5rem}h3,h2.s{font-size:1rem;font-weight:600;line-height:1.5;letter-spacing:0}
+b,th{font-weight:600}p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+::selection{background:var(--yellow)}
+:focus-visible{outline:2px solid #000;outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}[hidden]{display:none!important}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding-inline:24px}
+.sec{padding-block:56px 96px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.soft{color:var(--soft)}.small{font-size:.875rem;line-height:1.5}.measure{max-width:60ch}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.code{font-weight:600}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:1px solid #000;border-radius:var(--r);background:#000;color:#fff;font-weight:500;line-height:1.2;text-decoration:none;white-space:nowrap;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.btn:hover{background:#333;border-color:#333}.btn:active{background:#555}
+.btn.alt{background:#fff;border-color:var(--edge);color:#000}.btn.alt:hover{background:var(--wash);border-color:#000}
+.btn[aria-disabled=true]{background:var(--grey);border-color:var(--grey);color:var(--soft)}
+.txt{background:none;border:0;padding:8px 0;font-weight:500;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.txt:hover{text-decoration-thickness:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.field label{display:block;font-size:.875rem;font-weight:500;margin-bottom:4px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;background:#fff;border:1px solid var(--edge);border-radius:var(--r);transition:border-color .15s var(--ease)}
+:is(input,select,textarea):hover{border-color:#000}::placeholder{color:var(--soft);opacity:1}
+select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:36px;text-overflow:ellipsis}
+textarea{display:block;resize:vertical}
+.tabs{display:flex;gap:24px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;min-height:44px;padding:0;color:var(--soft);white-space:nowrap;transition:color .15s var(--ease)}
+.tabs button:hover{color:#000}.tabs button[aria-pressed=true]{color:#000;font-weight:500;border-color:#000}.tabs button:focus-visible{outline-offset:-2px}
+summary{cursor:pointer;font-weight:500;padding:8px 0;width:fit-content;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;list-style:none}summary::-webkit-details-marker{display:none}summary:hover{text-decoration-thickness:2px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9375rem}
+th,td{text-align:left;padding:12px 16px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}th:last-child,td:last-child{padding-right:0}
+
+.top .wrap{display:flex;align-items:center;gap:24px;min-height:72px}
+.brand{background:none;border:0;padding:8px 0;margin-right:auto;font-weight:600;white-space:nowrap}
+.nav{display:flex;gap:24px}.nav button{background:none;border:0;padding:0;min-height:44px;color:var(--soft);font-size:.9375rem;transition:color .15s var(--ease)}
+.nav button:hover{color:#000}.nav span{font-size:.8125rem;margin-right:6px;font-variant-numeric:tabular-nums}.nav button[aria-current]{color:#000;font-weight:500;box-shadow:inset 0 -2px #000}
+
+.rank-l button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;width:100%;padding:12px;background:none;border:0;border-radius:var(--r);text-align:left;transition:background-color .15s var(--ease)}
+.rank-l{margin-inline:-12px}.rank-l button:hover,.rank-l button[aria-pressed=true]{background:var(--wash)}.rank-l b{font-weight:400;font-variant-numeric:tabular-nums}.rank-l [aria-pressed=true] :is(span,b){font-weight:600}
+.rank-l i{grid-column:1/-1;height:12px;border-radius:0 4px 4px 0;background:var(--wash);box-shadow:inset 0 0 0 1px var(--line)}.rank-l u{display:block;height:100%;border-radius:0 4px 4px 0;background:#BDBDBD;min-width:3px}.rank-l li:first-child u{background:var(--yellow);box-shadow:inset 0 0 0 1px #000}
+.rank-l :is(button:hover,[aria-pressed=true]) i{background:#fff}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:80px;align-items:center;min-height:min(720px,calc(100svh - 160px));padding-block:40px 64px}.first h2{margin-top:4px}.first .opts{margin:20px 0 0}.hero h2.s{margin-bottom:12px}
+.hero h1{font-size:clamp(2.375rem,4.4vw,3.5rem);line-height:1.06;letter-spacing:-.035em}.hero p.lead{font-size:1.125rem;color:var(--soft);margin:24px 0 32px;max-width:42ch}
+
+.quiz{max-width:688px;padding-block:40px 96px}
+.prog{display:flex;align-items:center;gap:16px;font-size:.875rem;color:var(--soft);font-variant-numeric:tabular-nums;margin-bottom:40px;min-height:44px}
+.prog div{flex:1;height:2px;background:var(--line)}.prog i{display:block;height:2px;background:#000}
+.quiz h1{font-size:2rem}.quiz h1+p{margin-top:8px}
+.opts{margin:32px 0 16px;display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;min-height:56px;padding:16px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--r);transition:border-color .15s var(--ease),background-color .15s var(--ease)}
+.opt:hover{border-color:#000}
+.opt[data-r="1"]{background:var(--yellow);border-color:#000}.opt[data-r="2"]{background:var(--blue);border-color:#000}
+.rank{font-size:.875rem;font-weight:500}
+.acts{display:flex;align-items:center;gap:24px;margin-top:32px}
+
+.split{display:grid;grid-template-columns:360px minmax(0,1fr);gap:72px;margin-top:48px;align-items:start}.split .under{margin-top:16px}
+.detail>.lede{margin-top:8px}.detail .go{margin:24px 0 40px}.detail h3{margin:32px 0 8px}.detail details{border-top:1px solid var(--line);padding:8px 0}.detail ol+details{margin-top:32px}.detail details li{padding:4px 0}.detail details ul{margin:8px 0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:16px}.bar{margin-top:16px}
+.pick{display:flex;align-items:center;gap:12px}.pick label{font-size:.875rem;color:var(--soft);white-space:nowrap}.pick select{width:224px}
+.lede{font-size:1.125rem;color:var(--soft);max-width:56ch;margin-top:12px}
+.steps li+li{margin-top:12px}.steps{counter-reset:s}.steps li{counter-increment:s;display:grid;grid-template-columns:24px 1fr}.steps li::before{content:counter(s);color:var(--soft)}
+.prac{display:grid;grid-template-columns:1fr;gap:16px;margin:8px 0 16px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:72px;margin-top:40px}.cmp article{display:grid;gap:24px;align-content:start}.cmp h2{margin-bottom:8px}
+
+.need{display:grid;grid-template-columns:12fr 8fr 7fr;gap:32px;margin:32px 0 40px}
+.need h2.s{display:flex;justify-content:space-between;gap:8px;font-weight:500;font-size:.9375rem}.need h2 span{font-variant-numeric:tabular-nums;white-space:nowrap}
+.need p{font-size:.875rem;color:var(--soft)}
+.meter{position:relative;height:8px;border-radius:4px;background:var(--wash);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;margin:8px 0}.meter i{position:absolute;inset:0 auto 0 0;width:var(--w)}
+.ee{background:var(--yellow)}.cd{background:var(--blue)}.pip{background:#000}
+.pathline{margin:32px 0 20px}.pathline label,.yl{display:block;font-size:.875rem;font-weight:500;margin-bottom:4px}.pathline select{width:280px}.years{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:760px}.years .opt{min-height:72px;font-size:1.0625rem;font-weight:500;padding-inline:20px}
+.lanes{display:grid;grid-template-columns:repeat(var(--n),minmax(144px,1fr));gap:24px;overflow-x:auto;padding-bottom:4px}
+.lane h3{display:flex;justify-content:space-between;gap:8px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #000;font-size:.9375rem;white-space:nowrap}.lane h3 span{font-weight:400;color:var(--soft);font-variant-numeric:tabular-nums}
+.blk{display:grid;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:8px;font-size:.9375rem;line-height:1.4;transition:border-color .15s var(--ease)}
+.blk:hover{border-color:#000}.blk:focus-visible{outline-offset:-2px}.blk small{display:flex;align-items:center;gap:6px;color:var(--soft);font-size:.8125rem;margin-top:8px}.blk small i{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.blk em{font-style:normal;font-size:.8125rem;font-weight:500;width:fit-content;background:var(--yellow);border-radius:4px;padding:2px 6px;margin-top:8px}
+.under{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 24px;margin-top:12px}
+.add{margin-top:40px}.add>summary{text-decoration:none;padding:0 20px}.add>p{margin:24px 0 8px}.off{margin-top:24px}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) 224px 144px;gap:12px;margin:20px 0 8px}
+.course{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.course .btn{min-height:40px;min-width:92px;padding:0 16px}
+.btn.in{border-color:transparent;background:var(--wash)!important}
+.empty{padding:24px 0}.more{margin-top:24px}
+.own{display:grid;grid-template-columns:160px minmax(0,1fr) auto;gap:12px;align-items:end;margin-top:8px;max-width:640px}
+.next{margin-top:48px;padding-top:32px;border-top:1px solid var(--line)}
+dialog{width:min(440px,calc(100vw - 32px));border:0;border-radius:12px;padding:24px;color:#000;box-shadow:0 16px 48px rgba(0,0,0,.18)}dialog::backdrop{background:rgba(0,0,0,.32)}
+dialog[open]{animation:up .2s var(--ease)}@keyframes up{from{opacity:0;transform:translateY(8px)}}
+dialog h2{font-size:1.25rem}dialog .grid{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:16px 12px;margin:20px 0}dialog .grid .wide{grid-column:1/-1}
+dialog .notes{display:grid;gap:8px;padding:12px;border-radius:var(--r);background:var(--wash);font-size:.875rem;margin-bottom:20px}
+dialog .row{justify-content:space-between}
+
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;margin-top:40px;align-items:start}
+.story .field+.field{margin-top:24px}.story .field p{margin-top:4px}
+.said{font-size:1.125rem;line-height:1.65;margin:24px 0}.gap{background:var(--yellow);border-radius:4px;padding:1px 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.sheet{max-width:848px}.sheet-h{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:24px}.sheet h1{font-size:2rem}
+.sheet section{margin-top:48px}.sheet h2.s{margin-bottom:4px}
+.sheet-g{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.ask li{display:grid;grid-template-columns:28px 1fr;padding:12px 0;border-bottom:1px solid var(--line)}.ask li::before{content:'';width:14px;height:14px;margin-top:5px;border:1px solid #000;border-radius:3px}
+
+.ft{font-size:.875rem;color:var(--soft);padding-block:24px 32px}
+.live{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;display:flex;gap:16px;align-items:center;width:max-content;max-width:calc(100vw - 32px);background:#000;color:#fff;padding:12px 16px;border-radius:var(--r);font-size:.9375rem}
+.live:empty{display:none}.live button{background:none;border:0;padding:4px 0;font-weight:500;text-decoration:underline;text-underline-offset:3px}.live :focus-visible{outline-color:#fff}
+
+@media screen and (max-width:960px){.said{padding-right:4px}.hero,.story{gap:48px}.split{grid-template-columns:280px minmax(0,1fr);gap:40px}}
+@media screen and (max-width:760px){
+ .wrap{padding-inline:16px}.sec{padding-block:24px 64px}h1,.sheet h1{font-size:1.875rem}.quiz h1,.bar h2{font-size:1.625rem}
+ .top .wrap{flex-wrap:wrap;gap:0;padding-top:8px}.brand{flex:1 0 100%;text-align:left}.nav{flex:1;gap:0;justify-content:space-between;border-bottom:1px solid var(--line)}.nav button{font-size:.875rem}
+ .hero,.split,.story,.cmp,.sheet-g{grid-template-columns:minmax(0,1fr);gap:40px}.hero{min-height:0;padding-block:40px 48px}.sheet-g{gap:32px}
+ .quiz{padding-block:24px 64px}.prog{margin-bottom:32px}.opts{margin-top:24px}.opt{gap:4px 12px}
+ .bar{flex-direction:column;align-items:stretch}.pick select{width:100%}
+ .need{gap:16px;margin:24px 0 32px;grid-template-columns:1fr}.need p{display:none}.meter{margin-bottom:0}
+ .txt{min-height:44px} .years,.own{grid-template-columns:1fr}.years{gap:8px}.years .opt{min-height:56px}.pathline select{width:100%}.detail{scroll-margin-top:16px;border-top:1px solid var(--line);padding-top:32px}.detail .go .btn,.sheet-h .btn{flex:1 0 auto}.lanes{grid-template-columns:1fr}
+ .filters{grid-template-columns:1fr 1fr}.filters>:first-child{grid-column:1/-1}.tabs{gap:20px}.course{gap:4px 12px}.course .btn{min-height:44px;min-width:84px}
+ dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:16px 16px 0 0;padding:24px 16px calc(24px + env(safe-area-inset-bottom))}
+ .by thead{display:none}.by tr{display:grid;grid-template-columns:1fr auto;gap:0 16px;border-bottom:1px solid var(--line);padding:12px 0}.by td{border:0;padding:0}.by td:nth-child(2){grid-row:2;color:var(--soft)}.by td:nth-child(3){grid-row:2;text-align:right;color:var(--soft)}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{.top,.noprint,.live,.ft,dialog{display:none!important}body{font-size:10pt;display:block;min-height:0}.sheet-h,.sheet-g{gap:24pt}.sec{padding:0}.wrap,.sheet{max-width:none;padding:0}.sheet h1{font-size:18pt}.sheet section{margin-top:18pt}table{font-size:9.5pt}th,td,.ask li{padding-block:4pt}.ask li::before{margin-top:2pt}tr,.ask li{break-inside:avoid}.sheet h2.s{break-after:avoid}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><button class="brand" data-a="go" data-v="home">BME Career Pathways Explorer</button><nav class="nav" id="nav" aria-label="Sections"></nav></div></header>
+<main id="main"></main>
+<footer class="wrap ft">Unofficial prototype with course data from December 15, 2026. Confirm every course with <a href="mailto:bme-advising@umich.edu">bme-advising@umich.edu</a>. Your answers are never sent anywhere and clear when you close the tab.</footer>
+<div class="live" id="live" role="status"></div>
+<dialog id="ed" aria-labelledby="ed-h"></dialog>
+<script>
+const COURSES=[
+{"k":"BIOMEDE 311","c":"BIOMEDE 311","n":"Signals and Systems","b":["ee","cd"],"t":["biocomp"],"w":["F"],"cr":4,"p":"BIOMEDE 211, 231 and 241; MATH 215 or 285"},
+{"k":"BIOMEDE 321","c":"BIOMEDE 321","n":"Bioreaction Engineering and Design","b":["ee","cd"],"t":["biotech","prehealth","sysbio","tissue"],"w":["W"],"cr":3,"p":"BIOMEDE 221"},
+{"k":"BIOMEDE 331","c":"BIOMEDE 331","n":"Introduction to Biofluid Mechanics","b":["ee","cd"],"t":["biotech","device","prehealth","sysbio","tissue"],"w":["F"],"cr":4,"p":"BIOMEDE 231; MATH 215 and 216 (or 285 and 286)"},
+{"k":"BIOMEDE 332","c":"BIOMEDE 332","n":"Introduction to Biosolid Mechanics","b":["ee","cd"],"t":["biomech","biotech","device","prehealth","sysbio","tissue"],"w":["F"],"cr":4,"p":"BIOMEDE 231; MATH 215 or 285; MATH 216 or 286"},
+{"k":"BIOMEDE 410","c":"BIOMEDE 410","n":"Biomaterials","b":["ee","cd"],"t":["biotech","neural","prehealth","tissue"],"w":["F","W"],"cr":3,"al":["MATSCIE 410","MACROMOL 410"],"p":"MATSCIE 220 or 250"},
+{"k":"BIOMEDE 417","c":"BIOMEDE 417","n":"Electrical Biophysics","b":["ee","cd"],"t":["biocomp","neural"],"w":["F"],"cr":4,"al":["EECS 417"],"p":"BIOMEDE 211 (or EECS 215/314); senior standing"},
+{"k":"BIOMEDE 424","c":"BIOMEDE 424","n":"Engineering Acoustics","b":["ee","cd"],"t":[],"w":["F"],"cr":3,"al":["MECHENG 424"]},
+{"k":"BIOMEDE 430","c":"BIOMEDE 430","n":"Rehabilitation Engineering and Assistive Technology","b":["ee"],"t":[],"w":[],"cr":3},
+{"k":"BIOMEDE 442","c":"BIOMEDE 442","n":"Introduction to Biomedical Imaging","b":["ee","cd"],"t":["imaging","prehealth"],"w":["F"],"cr":3,"p":"ENGR 101 or 151 (or EECS 180/183/280)"},
+{"k":"BIOMEDE 452","c":"BIOMEDE 452","n":"Biomedical Design II","b":["ee","cd","pip"],"t":[],"w":[],"cr":2,"p":"BIOMEDE 350, 451 and 458","x":"Up to 2 of its 3 credits can count toward depth."},
+{"k":"BIOMEDE 456","c":"BIOMEDE 456","n":"Modeling in Biosolid Mechanics","b":["ee","cd"],"t":["biomech","device"],"w":["W"],"cr":3,"al":["MECHENG 456"],"p":"BIOMEDE 231 or MECHENG 211; BIOMEDE 332 or MECHENG 382"},
+{"k":"BIOMEDE 474","c":"BIOMEDE 474","n":"Introduction to Tissue Engineering","b":["ee","cd","pip"],"t":["biomech","biotech","prehealth","sysbio","tissue"],"w":["F","W"],"cr":3},
+{"k":"BIOMEDE 476","c":"BIOMEDE 476","n":"Advanced Biofluid Mechanics","b":["ee","cd"],"t":["biomech","biotech","device"],"w":["W"],"cr":4,"al":["MECHENG 476"]},
+{"k":"BIOMEDE 479","c":"BIOMEDE 479","n":"Biotransport","b":["cd","ee"],"t":["biomech","biotech","device","prehealth","sysbio","tissue"],"w":[],"cr":4,"p":"MATH 216, 286 or 396; BIOMEDE 331"},
+{"k":"BIOMEDE 481","c":"BIOMEDE 481","n":"Engineering Prin. Of Radiation Imaging","b":["cd","ee"],"t":["imaging"],"w":[]},
+{"k":"BIOMEDE 484","c":"BIOMEDE 484","n":"Radiological Health Engineering Fundamentals","b":["ee","cd"],"t":["imaging"],"w":["F"],"cr":3,"al":["NERS 484"],"p":"NERS 320 or MATH 216/256/286"},
+{"k":"BIOMEDE 487","c":"BIOMEDE 487","n":"AI in Biomedical Engineering","b":["ee","cd"],"t":["biocomp","sysbio"],"w":["F"],"cr":3,"p":"BIOLOGY 172, 174 or 195; MATH 116 or 121; ENGR 101 or 151 (or EECS 180/183)","x":"Cannot be combined with CHE 696 Applied Data Science for Engineers."},
+{"k":"BIOMEDE 490","c":"BIOMEDE 490","n":"Directed Research","b":["pip"],"t":[],"w":[],"x":"Needs pre-approval from BME Advising and must follow the Directed Research Guidelines. Must be science- or engineering-focused.","ap":1},
+{"k":"BIOMEDE 499.023","c":"BIOMEDE 499.023","n":"Quantitative Biomedical Optical Imaging","b":["ee","cd"],"t":[],"w":["F"]},
+{"k":"BIOMEDE 499.024","c":"BIOMEDE 499.024","n":"Bioengineering Innovations in Women's Health","b":["ee","cd"],"t":[],"w":["F"]},
+{"k":"BIOMEDE 500","c":"BIOMEDE 500","n":"Biomedical Engineering Seminar","b":["cd"],"t":[],"w":[],"cr":1,"al":["UC 500"],"x":"Seminar. Up to 1 seminar credit can count."},
+{"k":"BIOMEDE 503","c":"BIOMEDE 503","n":"Statistical Methods for Biomedical Engineering","b":["cd"],"t":[],"w":[],"cr":3},
+{"k":"BIOMEDE 504","c":"BIOMEDE 504","n":"Cellular Biotechnology","b":["ee","cd"],"t":["biotech","prehealth","sysbio","tissue"],"w":["W"],"cr":3,"al":["ANATOMY 504","BIOLCHEM 504","MICRBIOL 504"]},
+{"k":"BIOMEDE 506","c":"BIOMEDE 506","n":"Computational Modeling of Biological Tissues","b":["ee"],"t":[],"w":[],"cr":3,"al":["MECHENG 506"]},
+{"k":"BIOMEDE 509","c":"BIOMEDE 509","n":"Advanced Biomaterials","b":["ee","cd"],"t":[],"w":["W"],"cr":3,"al":["CHE 509","MACROMOL 509","MATSCIE 509"]},
+{"k":"BIOMEDE 510","c":"BIOMEDE 510","n":"Medical Imaging Laboratory","b":["ee","cd","pip"],"t":["imaging","neural"],"w":["W"],"cr":3,"p":"BIOMEDE 516 or instructor permission"},
+{"k":"BIOMEDE 514","c":"BIOMEDE 514","n":"Systems Biology of Human Disease","b":["ee","cd"],"t":[],"w":["F"],"cr":3,"p":"BIOMEDE 221 and 418"},
+{"k":"BIOMEDE 516","c":"BIOMEDE 516","n":"Medical Imaging Systems","b":["ee","cd"],"t":["imaging","neural"],"w":["F"],"cr":3,"al":["ECE 516"]},
+{"k":"BIOMEDE 517","c":"BIOMEDE 517","n":"Neural Engineering","b":["ee","cd"],"t":["biocomp","neural"],"w":["W"],"cr":4,"p":"BIOMEDE 211 (or EECS 215/314); EECS 216; MATH 216; intro programming"},
+{"k":"BIOMEDE 522","c":"BIOMEDE 522","n":"Biomembranes: Transport and Signaling","b":["ee"],"t":[],"w":[],"cr":3},
+{"k":"BIOMEDE 524","c":"BIOMEDE 524","n":"Immunoengineering","b":["ee","cd"],"t":[],"w":[],"cr":3,"al":["BIOMEDE 599.018"],"p":"BIOLOGY 172, BIOMEDE 410 and senior standing"},
+{"k":"BIOMEDE 527","c":"BIOMEDE 527","n":"Topics in Neuromodulation","b":["ee","cd"],"t":[],"w":["F"],"cr":3,"p":"BIOMEDE 417"},
+{"k":"BIOMEDE 530","c":"BIOMEDE 530","n":"Rehabilitation Engineering and Assistive Technology Laboratory","b":["ee"],"t":[],"w":[],"cr":1},
+{"k":"BIOMEDE 533","c":"BIOMEDE 533","n":"Neuromechanics","b":["ee","cd"],"t":[],"w":["F"],"cr":3,"al":["MOVESCI 533"],"p":"Graduate standing"},
+{"k":"BIOMEDE 534","c":"BIOMEDE 534","n":"Occupational Biomechanics","b":["ee","cd"],"t":["biomech"],"w":["W"],"cr":3,"al":["IOE 534","MFG 534"]},
+{"k":"BIOMEDE 536","c":"BIOMEDE 536","n":"Mechanobiology","b":["ee","cd"],"t":[],"w":["F"],"cr":3,"p":"BIOMEDE 418 and 419; senior standing"},
+{"k":"BIOMEDE 537","c":"BIOMEDE 537","n":"Computational Tools for Genomic Technologies","b":["ee","cd"],"t":["biocomp"],"w":["W"],"cr":3,"p":"Graduate standing"},
+{"k":"BIOMEDE 550","c":"BIOMEDE 550","n":"Ethics and Enterprise","b":["cd"],"t":[],"w":[],"cr":1,"x":"The guide classes this as a seminar, and up to 1 seminar credit can count."},
+{"k":"BIOMEDE 551","c":"BIOMEDE 551","n":"Proteome and Metabolome Informatics","b":["ee","cd"],"t":[],"w":["F"],"cr":3,"al":["BIOINF 551","CHEM 551","BIOLCHEM 551","PATH 551"]},
+{"k":"BIOMEDE 552","c":"BIOMEDE 552","n":"Biomedical Optics","b":["ee"],"t":[],"w":[],"cr":3},
+{"k":"BIOMEDE 556","c":"BIOMEDE 556","n":"Molecular and Cellular Biomechanics","b":["ee"],"t":[],"w":[],"cr":3},
+{"k":"BIOMEDE 561","c":"BIOMEDE 561","n":"Biological Micro- and Nanotechnology","b":["ee","cd"],"t":[],"w":["W"],"cr":3},
+{"k":"BIOMEDE 563","c":"BIOMEDE 563","n":"Biomolecular Engineering of Interfaces","b":["ee","cd"],"t":["tissue"],"w":["W"],"cr":3,"al":["CHE 563","MATSCIE 563"]},
+{"k":"BIOMEDE 574","c":"BIOMEDE 574","n":"Cells in Their Environment","b":["ee"],"t":[],"w":[],"cr":3},
+{"k":"BIOMEDE 582","c":"BIOMEDE 582","n":"Medical Radiological Health Engineering","b":["ee","cd"],"t":[],"w":["F"],"cr":3,"al":["NERS 582"],"p":"Graduate standing"},
+{"k":"BIOMEDE 583","c":"BIOMEDE 583","n":"Biocompatibility of Materials","b":["ee","cd"],"t":["prehealth","tissue"],"w":[],"al":["CHE 583","MATSCIE 583"]},
+{"k":"BIOMEDE 584","c":"BIOMEDE 584","n":"Advances in Tissue Engineering","b":["ee","cd"],"t":[],"w":["W"],"cr":3,"al":["CHE 584","BIOMATLS 584"]},
+{"k":"BIOMEDE 588","c":"BIOMEDE 588","n":"Global Quality Systems and Regulatory Innovation","b":["ee"],"t":[],"w":[],"cr":2},
+{"k":"BIOMEDE 594","c":"BIOMEDE 594","n":"Recent Advances in Polymer Therapeutics","b":["ee"],"t":[],"w":[],"cr":3},
+{"k":"BIOMEDE 599.016","c":"BIOMEDE 599.016","n":"Applied Neural Control","b":["ee","cd"],"t":[],"w":["W"]},
+{"k":"BIOMEDE 599.017","c":"BIOMEDE 599.017","n":"AI for Experiment Design","b":["ee","cd"],"t":[],"w":["F"]},
+{"k":"BIOMEDE 599.019","c":"BIOMEDE 599.019","n":"Machine Learning for Biomedical Signal and Imaging","b":["cd","ee"],"t":[],"w":[]},
+{"k":"BIOMEDE 599.020","c":"BIOMEDE 599.020","n":"Advanced Topics in MRI","b":["ee","cd"],"t":[],"w":[]},
+{"k":"BIOMEDE 599.021","c":"BIOMEDE 599.021","n":"Computational Systems Biology","b":["ee","cd"],"t":[],"w":["F"],"al":["BIOINF 520","PHYSIOL 520"]},
+{"k":"BIOMEDE 599.025","c":"BIOMEDE 599.025","n":"Histotripsy","b":["ee","cd"],"t":[],"w":["W"]},
+{"k":"BIOMEDE 599.026","c":"BIOMEDE 599.026","n":"Machine Learning for Biomedical Signal and Image Processing","b":["ee","cd"],"t":[],"w":["W"]},
+{"k":"BIOMEDE 646","c":"BIOMEDE 646","n":"Locomotion Mechanics and Design/Control of Wearable Robotic Systems","b":["ee"],"t":[],"w":[],"cr":3,"al":["MECHENG 646","ROB 646"]},
+{"k":"AES 218","c":"AES 218","n":"Emergency Response","b":["cd"],"t":[],"w":[]},
+{"k":"ANATOMY 303","c":"ANATOMY 303","n":"Introduction to Human Anatomy","b":["cd"],"t":[],"w":[]},
+{"k":"ANATOMY 403","c":"ANATOMY 403","n":"Human Body","b":["cd"],"t":["biomech","device","prehealth","sysbio"],"w":[]},
+{"k":"ANTHRBIO 201","c":"ANTHRBIO 201","n":"How Humans Evolved","b":["cd"],"t":[],"w":[]},
+{"k":"BIOINF 463","c":"BIOINF 463","n":"Mathematical Modeling in Biology","b":["cd"],"t":["neural"],"w":[],"al":["BIOPHYS 463","MATH 463"]},
+{"k":"BIOINF 501","c":"BIOINF 501","n":"Mathematical Foundations for Bioinformatics","b":["cd"],"t":[],"w":[]},
+{"k":"BIOINF 524","c":"BIOINF 524","n":"Foundations for Bioinformatics","b":["cd"],"t":[],"w":[]},
+{"k":"BIOINF 527","c":"BIOINF 527","n":"Introduction to Bioinformatics and Computational Biology","b":["pip"],"t":["biocomp","sysbio"],"w":[]},
+{"k":"BIOINF 540","c":"BIOINF 540","n":"Mathematics of Biological Networks","b":["cd"],"t":["biocomp","biomech","neural","sysbio"],"w":[],"al":["MATH 540"]},
+{"k":"BIOINF 547","c":"BIOINF 547","n":"Mathematics of Data","b":["cd"],"t":["biocomp","sysbio"],"w":[]},
+{"k":"BIOINF 568","c":"BIOINF 568","n":"Mathematical and Computational Neuroscience","b":["cd"],"t":[],"w":[],"al":["MATH 568"]},
+{"k":"BIOINF 576","c":"BIOINF 576","n":"Tool Development for Bioinformatics","b":["ee","cd"],"t":[],"w":["W"]},
+{"k":"BIOLCHEM 415","c":"BIOLCHEM 415","n":"Introductory Biochemistry","b":["cd"],"t":["sysbio"],"w":[]},
+{"k":"BIOLOGY 173","c":"BIOLOGY 173","n":"Introductory Biology Laboratory","b":["pip"],"t":["biotech","prehealth","tissue"],"w":[]},
+{"k":"BIOLOGY 207","c":"BIOLOGY 207","n":"Microbiology","b":["cd"],"t":["biotech","prehealth","sysbio"],"w":[]},
+{"k":"BIOLOGY 212","c":"BIOLOGY 212","n":"Plants and Human Health","b":["cd"],"t":[],"w":[]},
+{"k":"BIOLOGY 226","c":"BIOLOGY 226","n":"Human and Animal Physiology Lab","b":["pip"],"t":["biotech","prehealth","tissue"],"w":[]},
+{"k":"BIOLOGY 272","c":"BIOLOGY 272","n":"Fundamentals of Cell Biology","b":["cd"],"t":["sysbio"],"w":[]},
+{"k":"BIOLOGY 290","c":"BIOLOGY 290","n":"Biotechnology and Bioenvironmental Science","b":["cd"],"t":[],"w":[]},
+{"k":"BIOLOGY 305","c":"BIOLOGY 305","n":"Genetics","b":["cd"],"t":[],"w":[]},
+{"k":"BIOPHYS 422","c":"BIOPHYS 422","n":"Experimental Methods in Structural Biology","b":["pip"],"t":["imaging"],"w":[]},
+{"k":"BIOPHYS 440","c":"BIOPHYS 440","n":"Biophysics of Diseases","b":["cd"],"t":["imaging"],"w":[],"al":["CHEM 440"]},
+{"k":"BIOPHYS 450","c":"BIOPHYS 450","n":"Laboratory Techniques in Biophysics","b":["pip"],"t":["imaging"],"w":[]},
+{"k":"CDB 450","c":"CDB 450","n":"Introduction to Histology","b":["cd"],"t":["biotech","prehealth","tissue"],"w":[]},
+{"k":"CHE 230","c":"CHE 230","n":"Introduction to Material and Energy Balances","b":["cd"],"t":[],"w":[],"cr":4,"p":"ENGR 100; ENGR 101 or 151; CHEM 130; calculus II"},
+{"k":"CHE 341","c":"CHE 341","n":"Fluid Mechanics","b":["ee","cd"],"t":[],"w":["W"],"cr":4,"p":"PHYSICS 140 or 160; MATH 215 or 285; CHE 230 and MATH 216/286 before or alongside","x":"Not approved if you took BIOMEDE 331."},
+{"k":"CHE 342","c":"CHE 342","n":"Mass and Heat Transfer","b":["ee","cd"],"t":[],"w":["F"],"cr":4,"p":"CHE 230 and 341; MATH 216, 256, 286 or 316"},
+{"k":"CHE 343","c":"CHE 343","n":"Separation Processes","b":["ee","cd"],"t":[],"w":["F"],"cr":4,"p":"CHE 230 and 330"},
+{"k":"CHE 407","c":"CHE 407","n":"Process Safety Risk Management","b":["ee","cd"],"t":[],"w":["F"],"cr":2},
+{"k":"CHE 516","c":"CHE 516","n":"Applied Pharmacokinetics and Toxicokinetics","b":["cd","ee"],"t":["biotech"],"w":[],"cr":3},
+{"k":"CHE 517","c":"CHE 517","n":"Biopharmaceutical Engineering","b":["ee","cd"],"t":["biotech"],"w":["W"],"cr":3,"al":["MFG 517"]},
+{"k":"CHE 519","c":"CHE 519","n":"Pharmaceutical Engineering","b":["cd","ee"],"t":["biotech","prehealth","sysbio"],"w":[],"cr":3,"al":["PHARMSCI 519"]},
+{"k":"CHE 558","c":"CHE 558","n":"Foundations of Nanotechnology I","b":["cd","ee"],"t":["biotech","tissue"],"w":[],"cr":3,"al":["MATSCIE 558","MACROMOL 558"]},
+{"k":"CHE 559","c":"CHE 559","n":"Foundations of Nanotechnology II","b":["cd","ee"],"t":["biotech","tissue"],"w":[],"cr":3,"al":["MATSCIE 559","MACROMOL 559"]},
+{"k":"CHE 574","c":"CHE 574","n":"Engineering Principles in Drug Delivery and Targeting","b":["cd","ee"],"t":["biotech"],"w":[],"cr":3},
+{"k":"CHE 597","c":"CHE 597","n":"Regulatory Issues","b":["cd","ee"],"t":["biotech","device"],"w":[],"cr":2,"al":["PHARMACY 597"]},
+{"k":"CHE 696 Tech Innovation, Law, & Regulation","c":"CHE 696","n":"Tech Innovation, Law and Regulation","b":["ee","cd"],"t":["biotech","device"],"w":["F","W"]},
+{"k":"CHE 696 Single Cell Technologies","c":"CHE 696","n":"Single Cell Technologies","b":["ee","cd"],"t":[],"w":["F","W"]},
+{"k":"CHE 696 Applied Data Science for Engineers","c":"CHE 696","n":"Applied Data Science for Engineers","b":["ee","cd"],"t":[],"w":["F","W"],"x":"Cannot be combined with BIOMEDE 487."},
+{"k":"CHE 696 Particles and Particle Systems","c":"CHE 696","n":"Particles and Particle Systems","b":["ee"],"t":[],"w":["W"]},
+{"k":"CHEM 210","c":"CHEM 210","n":"Structure and Reactivity I","b":["cd"],"t":["biotech","prehealth"],"w":[],"x":"Cannot count here if you used it for the College of Engineering chemistry requirement."},
+{"k":"CHEM 211","c":"CHEM 211","n":"Investigations in Chemistry","b":["pip"],"t":["biotech","prehealth"],"w":[],"x":"Cannot count here if you used it for the College of Engineering chemistry requirement."},
+{"k":"CHEM 215","c":"CHEM 215","n":"Structure and Reactivity II","b":["cd"],"t":[],"w":[]},
+{"k":"CHEM 216","c":"CHEM 216","n":"Synthesis and Characterization of Organic Compounds","b":["pip"],"t":["biotech","prehealth"],"w":[]},
+{"k":"CHEM 241","c":"CHEM 241","n":"Introduction to Chemical Analysis","b":["cd"],"t":[],"w":[]},
+{"k":"CHEM 245","c":"CHEM 245","n":"Biomedical Analytical Chemistry","b":["cd"],"t":["biotech","prehealth"],"w":[]},
+{"k":"CHEM 246","c":"CHEM 246","n":"Biomedical Analytical Chemistry Lab I","b":["pip"],"t":["biotech","prehealth","tissue"],"w":[]},
+{"k":"CHEM 247","c":"CHEM 247","n":"Biomedical Analytical Chemistry Lab II","b":["pip"],"t":["biotech","prehealth","tissue"],"w":[]},
+{"k":"CHEM 351","c":"CHEM 351","n":"Fundamentals of Biochemistry","b":["cd"],"t":["biotech","prehealth","sysbio","tissue"],"w":[]},
+{"k":"CHEM 352","c":"CHEM 352","n":"Introduction to Biochemical Research Techniques","b":["pip"],"t":["prehealth","sysbio"],"w":[]},
+{"k":"DATASCI 306","c":"DATASCI 306","n":"Introduction to Statistical Computing","b":["cd"],"t":[],"w":[]},
+{"k":"ECE 556","c":"ECE 556","n":"Image Processing","b":["ee","cd"],"t":["imaging"],"w":[],"cr":3,"al":["EECS 556"]},
+{"k":"EECS 200","c":"EECS 200","n":"Electrical Engineering Systems Design I","b":["pip"],"t":["device","neural"],"w":[],"cr":2},
+{"k":"EECS 203","c":"EECS 203","n":"Discrete Mathematics","b":["cd"],"t":["biocomp"],"w":[],"cr":4},
+{"k":"EECS 216","c":"EECS 216","n":"Signals and Systems","b":["cd"],"t":["imaging","neural"],"w":[],"cr":4,"p":"EECS 215 or 314, or BIOMEDE 211"},
+{"k":"EECS 270","c":"EECS 270","n":"Introduction to Logic Design","b":["cd"],"t":[],"w":[],"cr":4,"p":"Intro programming"},
+{"k":"EECS 280","c":"EECS 280","n":"Programming and Introductory Data Structures","b":["cd"],"t":["biocomp"],"w":[],"cr":4,"p":"ENGR 101 or 151, EECS 180 or 183, or ROB 102"},
+{"k":"EECS 281","c":"EECS 281","n":"Data Structures and Algorithms","b":["cd"],"t":["biocomp"],"w":[],"cr":4,"p":"EECS 203 (or MATH 465/565) and EECS 280"},
+{"k":"EECS 285","c":"EECS 285","n":"Programming in Java","b":["cd"],"t":["biocomp"],"w":[],"cr":2,"p":"EECS 280"},
+{"k":"EECS 291","c":"EECS 291","n":"Applied Data Structures and Algorithms","b":["cd"],"t":[],"w":[],"cr":4,"p":"EECS 280"},
+{"k":"EECS 300","c":"EECS 300","n":"Electrical Engineering Systems Design II","b":["ee","cd"],"t":[],"w":["F","W"],"cr":3,"p":"EECS 200, 215, 216, 230 and 280 (one may be taken alongside)"},
+{"k":"EECS 311","c":"EECS 311","n":"Analog Circuits","b":["ee","cd"],"t":["neural"],"w":["F","W"],"cr":4,"p":"EECS 215 and 216"},
+{"k":"EECS 320","c":"EECS 320","n":"Introduction to Semiconductor Devices","b":["ee","cd"],"t":["neural"],"w":["F","W"],"cr":4,"p":"EECS 215 or 210; PHYSICS 240 or 260"},
+{"k":"EECS 334","c":"EECS 334","n":"Principles of Optics","b":["ee","cd"],"t":["imaging"],"w":["F","W"],"cr":4,"p":"PHYSICS 240 or 260"},
+{"k":"EECS 351","c":"EECS 351","n":"Introduction to Digital Signal Processing","b":["ee","cd"],"t":["imaging","neural"],"w":["F","W"],"cr":4,"p":"EECS 216"},
+{"k":"EECS 367","c":"EECS 367","n":"Introduction to Autonomous Robots","b":["pip"],"t":["biomech"],"w":[],"cr":4,"p":"EECS 281 and linear algebra"},
+{"k":"EECS 370","c":"EECS 370","n":"Introduction to Computer Organization","b":["ee","cd"],"t":[],"w":["F","W"],"cr":4,"p":"EECS 203 or 270 (or MATH 465/565); EECS 280"},
+{"k":"EECS 373","c":"EECS 373","n":"Introduction to Embedded Systems","b":["ee","cd"],"t":["neural"],"w":["F","W"],"cr":4,"p":"EECS 270 and 370; junior standing"},
+{"k":"EECS 388","c":"EECS 388","n":"Introduction to Computer Security","b":["ee","cd"],"t":[],"w":["F","W"],"cr":4,"p":"EECS 281"},
+{"k":"EECS 414","c":"EECS 414","n":"Introduction to MEMS","b":["ee","cd"],"t":["biomech","neural"],"w":["F"],"cr":4,"p":"MATH 215 and 216 (or equivalents); PHYSICS 240 or 260"},
+{"k":"EECS 441","c":"EECS 441","n":"Mobile App Development for Entrepreneurs","b":["pip"],"t":["biocomp"],"w":[],"cr":4,"p":"EECS 281, senior standing and 4 credits of upper-level CS electives"},
+{"k":"EECS 442","c":"EECS 442","n":"Computer Vision","b":["ee","cd"],"t":[],"w":["F","W"],"cr":4,"p":"EECS 281 and linear algebra"},
+{"k":"EECS 445","c":"EECS 445","n":"Machine Learning","b":["ee","cd"],"t":["biocomp","imaging"],"w":["F","W"],"cr":4,"p":"EECS 281 or 291, and linear algebra"},
+{"k":"EECS 453","c":"EECS 453","n":"Principles of Machine Learning","b":["ee","cd"],"t":[],"w":["F"],"cr":4,"p":"EECS 280, statistics, and EECS 351 or linear algebra"},
+{"k":"EECS 460","c":"EECS 460","n":"Control Systems Analysis and Design","b":["ee","cd","pip"],"t":["biocomp"],"w":["F","W"],"cr":4,"p":"EECS 216 or 306"},
+{"k":"EECS 461","c":"EECS 461","n":"Embedded Control Systems","b":["ee","cd"],"t":[],"w":["F","W"],"cr":4,"p":"EECS 216"},
+{"k":"EECS 467","c":"EECS 467","n":"Autonomous Robots","b":["pip"],"t":["biomech"],"w":[],"cr":4,"p":"EECS 281, linear algebra, and EECS 367 or 373"},
+{"k":"EECS 485","c":"EECS 485","n":"Web Systems","b":["ee","cd"],"t":["biocomp"],"w":["F","W"],"cr":4,"p":"EECS 281 or 291"},
+{"k":"EECS 492","c":"EECS 492","n":"Artificial Intelligence","b":["ee","cd"],"t":["biocomp"],"w":["F","W"],"cr":4,"p":"EECS 281 or 291"},
+{"k":"EECS 504","c":"EECS 504","n":"Foundations of Computer Vision","b":["ee","cd"],"t":[],"w":["W"],"cr":3},
+{"k":"MDP","c":"ENGR 255/355/455","n":"Multidisciplinary Design Program project","b":["cd","pip"],"t":[],"w":[],"x":"Only named MDP projects are approved: the guide's MDP tab lists them by cohort year. Any other project needs a petition. Up to 3 credits can count as Profession in Practice.","ap":1},
+{"k":"ENTR 390.005","c":"ENTR 390.005","n":"Introduction to Entrepreneurial Design","b":["pip"],"t":["device"],"w":[]},
+{"k":"ENTR 402","c":"ENTR 402","n":"Concept to Prototype: Software and Hardware Product Development","b":["pip"],"t":[],"w":[],"cr":3},
+{"k":"ENTR 403","c":"ENTR 403","n":"Concept to Prototype: 3D Printing and Product Development","b":["pip"],"t":[],"w":[],"cr":3},
+{"k":"ENTR 405","c":"ENTR 405","n":"Digital Product Design","b":["pip"],"t":["device"],"w":[],"cr":3},
+{"k":"ENTR 408","c":"ENTR 408","n":"Patent Law","b":["cd"],"t":["device"],"w":[],"cr":1},
+{"k":"ENTR 412","c":"ENTR 412","n":"Advanced Entrepreneurship Practicum","b":["pip"],"t":["device"],"w":[],"cr":3},
+{"k":"ENTR 413","c":"ENTR 413","n":"Entrepreneurship Marketing","b":["cd"],"t":["device"],"w":[],"cr":2},
+{"k":"ENTR 490","c":"ENTR 490","n":"Special Topics in Entrepreneurship","b":["cd"],"t":[],"w":[]},
+{"k":"ENTR 500","c":"ENTR 500","n":"Introduction to Innovation","b":["cd"],"t":["biotech","device"],"w":[],"cr":3,"p":"Senior or graduate standing"},
+{"k":"ENTR 520","c":"ENTR 520","n":"Technology-Inspired Business Models","b":["cd"],"t":["device"],"w":[],"cr":3,"p":"Senior or graduate standing"},
+{"k":"ENTR 530","c":"ENTR 530","n":"Innovation and IP Strategy","b":["cd"],"t":["device"],"w":[],"cr":3,"p":"Senior or graduate standing"},
+{"k":"ENTR 550","c":"ENTR 550","n":"Interpersonal Skills","b":["cd"],"t":["device"],"w":[],"cr":3,"p":"Senior or graduate standing"},
+{"k":"ENTR 560","c":"ENTR 560","n":"Project Management Consulting","b":["cd"],"t":["biotech","device"],"w":[],"cr":3},
+{"k":"ES 212","c":"ES 212","n":"Entrepreneurial Business Basics","b":["cd"],"t":[],"w":[]},
+{"k":"IOE 310","c":"IOE 310","n":"Optimization and Computational Methods","b":["ee","cd"],"t":[],"w":["F","W"],"cr":3,"p":"IOE 202, linear algebra or MATH 216, intro programming"},
+{"k":"IOE 333","c":"IOE 333","n":"Ergonomics","b":["ee","cd"],"t":["device","prehealth"],"w":["F","W"],"cr":3},
+{"k":"IOE 373","c":"IOE 373","n":"Data Analytics Tools and Techniques","b":["cd"],"t":[],"w":[],"cr":4,"p":"Intro programming"},
+{"k":"IOE 413","c":"IOE 413","n":"Optimization Modeling in Health Care","b":["ee","cd"],"t":[],"w":["F"],"cr":3},
+{"k":"IOE 425","c":"IOE 425","n":"Lean Manufacturing and Services","b":["ee","cd"],"t":[],"w":["F","W"],"cr":2,"p":"Senior standing"},
+{"k":"IOE 436","c":"IOE 436","n":"Human Factors in Computer Systems","b":["ee","cd"],"t":["device"],"w":["W"],"cr":3,"p":"IOE 333"},
+{"k":"IOE 438","c":"IOE 438","n":"Occupational Safety Management","b":["ee","cd"],"t":["biomech"],"w":["F"],"cr":2,"p":"IOE 333 and senior standing"},
+{"k":"IOE 461","c":"IOE 461","n":"Quality Engineering Principles and Analysis","b":["cd"],"t":[],"w":[],"cr":3,"p":"IOE 366"},
+{"k":"IOE 463","c":"IOE 463","n":"Measurement and Design of Work","b":["ee","cd"],"t":["biomech","device"],"w":["F"],"cr":3,"al":["MFG 463"]},
+{"k":"IOE 491","c":"IOE 491","n":"Applied Physical Ergonomics","b":["ee","cd"],"t":["biomech"],"w":["F","W"]},
+{"k":"IOE 510","c":"IOE 510","n":"Linear Programming I","b":["ee","cd"],"t":[],"w":["F","W"],"cr":3},
+{"k":"IOE 536","c":"IOE 536","n":"Cognitive Ergonomics and Human Systems Integration","b":["ee","cd"],"t":[],"w":["F"],"cr":3},
+{"k":"IOE 539","c":"IOE 539","n":"Safety Engineering Methods","b":["cd"],"t":[],"w":[],"cr":3},
+{"k":"KINSTUDY 200","c":"KINSTUDY 200","n":"Topics in Human Performance","b":["cd"],"t":[],"w":[]},
+{"k":"KINSTUDY 201","c":"KINSTUDY 201","n":"Technology and Data in Sports Science","b":["cd"],"t":[],"w":[]},
+{"k":"MATH 214","c":"MATH 214","n":"Linear Algebra","b":["cd"],"t":["biocomp","biomech","device","sysbio"],"w":[]},
+{"k":"MATH 217","c":"MATH 217","n":"Linear Algebra","b":["cd"],"t":["biocomp","imaging","neural"],"w":[]},
+{"k":"MATH 371","c":"MATH 371","n":"Numerical Methods for Engineers and Scientists","b":["cd"],"t":["imaging","neural"],"w":[],"cr":3,"al":["ENGR 371"]},
+{"k":"MATH 417","c":"MATH 417","n":"Matrix Algebra I","b":["cd"],"t":[],"w":[]},
+{"k":"MATH 425","c":"MATH 425","n":"Introduction to Probability","b":["cd"],"t":["imaging","biotech","device","neural"],"w":[]},
+{"k":"MATH 465","c":"MATH 465","n":"Introduction to Combinatorics","b":["cd"],"t":["biotech","device"],"w":[]},
+{"k":"MATSCIE 242","c":"MATSCIE 242","n":"Physics of Materials","b":["cd"],"t":[],"w":[],"cr":4,"p":"PHYSICS 240; MATH 216 alongside"},
+{"k":"MATSCIE 335","c":"MATSCIE 335","n":"Kinetics and Transport in Materials Engineering","b":["ee","cd"],"t":[],"w":["W"],"cr":4,"p":"MATSCIE 220 or 250, 254 and 330; MATH 215 and 216"},
+{"k":"MATSCIE 350","c":"MATSCIE 350","n":"Structures of Materials","b":["ee","cd"],"t":["tissue"],"w":["F"],"cr":4,"p":"MATSCIE 220 or 250, and 254"},
+{"k":"MATSCIE 360","c":"MATSCIE 360","n":"Materials Lab I","b":["pip"],"t":["tissue"],"w":[],"cr":3,"p":"MATSCIE 220 or 250"},
+{"k":"MATSCIE 400","c":"MATSCIE 400","n":"Electronic, Magnetic and Optical Materials for Modern Device Technology","b":["ee","cd"],"t":[],"w":["F"],"cr":3,"p":"MATSCIE 242, and 220 or 250"},
+{"k":"MATSCIE 412","c":"MATSCIE 412","n":"Polymeric Materials","b":["ee","cd"],"t":[],"w":["F"],"cr":3,"p":"MATSCIE 220 or 250"},
+{"k":"MATSCIE 420","c":"MATSCIE 420","n":"Mechanical Behavior of Materials","b":["ee","cd"],"t":[],"w":["F"],"cr":3,"p":"MATSCIE 220 or 250; MECHENG 211"},
+{"k":"MATSCIE 440","c":"MATSCIE 440","n":"Ceramic Materials","b":["cd"],"t":[],"w":[],"cr":3},
+{"k":"MATSCIE 454","c":"MATSCIE 454","n":"Computational Approaches in MSE","b":["ee","cd"],"t":[],"w":["F"],"cr":3,"p":"MATSCIE 335 and 365"},
+{"k":"MATSCIE 465","c":"MATSCIE 465","n":"Structural and Chemical Characterization of Materials","b":["ee","cd","pip"],"t":[],"w":["W"],"cr":3,"p":"MATSCIE 350"},
+{"k":"MATSCIE 512","c":"MATSCIE 512","n":"Physical Polymers","b":["ee","cd"],"t":[],"w":["W"],"cr":3},
+{"k":"MATSCIE 514","c":"MATSCIE 514","n":"Composite Materials","b":["ee","cd"],"t":[],"w":["W"],"cr":3,"p":"MATSCIE 220 or 250"},
+{"k":"MCDB 310","c":"MCDB 310","n":"Introductory Biochemistry","b":["cd"],"t":["biotech","prehealth","sysbio"],"w":[]},
+{"k":"MCDB 322","c":"MCDB 322","n":"Principles of Cellular and Molecular Neuroscience","b":["cd"],"t":[],"w":[]},
+{"k":"MCDB 408","c":"MCDB 408","n":"Genomic Biology","b":["cd"],"t":["sysbio"],"w":[]},
+{"k":"MCDB 416","c":"MCDB 416","n":"Introduction to Bioinformatics","b":["cd"],"t":["imaging","neural"],"w":[]},
+{"k":"MCDB 422","c":"MCDB 422","n":"Brain Development, Plasticity, and Circuits","b":["cd"],"t":[],"w":[]},
+{"k":"MCDB 423","c":"MCDB 423","n":"Neurobiology Lab","b":["pip"],"t":["imaging","neural"],"w":[]},
+{"k":"MCDB 424","c":"MCDB 424","n":"Behavioral Neurobiology Lab","b":["pip"],"t":["neural"],"w":[]},
+{"k":"MCDB 429","c":"MCDB 429","n":"Lab in Cell and Molecular Biology","b":["pip"],"t":["biotech","prehealth","sysbio","tissue"],"w":[]},
+{"k":"MCDB 436","c":"MCDB 436","n":"Human Immunology","b":["cd"],"t":["imaging","neural"],"w":[]},
+{"k":"MCDB 441","c":"MCDB 441","n":"Cell Biology and Disease","b":["cd"],"t":["sysbio"],"w":[],"al":["NEURO 441"]},
+{"k":"MCDB 451","c":"MCDB 451","n":"Molecular Neurobiology of Health and Disease","b":["cd"],"t":["sysbio"],"w":[],"al":["NEURO 451"]},
+{"k":"MCDB 455","c":"MCDB 455","n":"Cell Biology of Neurodegeneration","b":["cd"],"t":["device"],"w":[]},
+{"k":"MCDB 456","c":"MCDB 456","n":"Genes, Circuits, and Behavior","b":["cd"],"t":["biomech","sysbio"],"w":[]},
+{"k":"MCDB 469","c":"MCDB 469","n":"Signal Transduction","b":["cd"],"t":["biomech","tissue"],"w":[]},
+{"k":"MECHENG 250","c":"MECHENG 250","n":"Design and Manufacturing I","b":["pip"],"t":["device"],"w":[],"cr":4,"p":"Calculus II; ENGR 101 or EECS 183"},
+{"k":"MECHENG 305","c":"MECHENG 305","n":"Introduction to Finite Elements in Mechanical Engineering","b":["ee","cd"],"t":[],"w":["F","W"],"cr":3,"p":"MECHENG 211"},
+{"k":"MECHENG 350","c":"MECHENG 350","n":"Design and Manufacturing II","b":["ee","cd","pip"],"t":["device"],"w":["F","W"],"cr":4,"p":"MECHENG 211 and 240"},
+{"k":"MECHENG 360","c":"MECHENG 360","n":"Modeling, Analysis and Control of Dynamic Systems","b":["ee","cd"],"t":["biomech","device","sysbio"],"w":["F","W"],"cr":4,"p":"MECHENG 240; EECS 314 or 215 alongside"},
+{"k":"MECHENG 406","c":"MECHENG 406","n":"Biomechanics for Engineering Students","b":["ee","cd"],"t":["biomech","tissue"],"w":["W"],"cr":3},
+{"k":"MECHENG 452","c":"MECHENG 452","n":"Design for Manufacturability","b":["ee","cd"],"t":["device"],"w":["F"],"cr":3},
+{"k":"MECHENG 482","c":"MECHENG 482","n":"Machine Learning","b":["cd","pip","ee"],"t":["biomech","device"],"w":[],"cr":3},
+{"k":"MECHENG 553","c":"MECHENG 553","n":"Microelectromechanical Systems","b":["ee","cd","pip"],"t":["biomech","device"],"w":["F"],"cr":3},
+{"k":"MFG 452","c":"MFG 452","n":"Design for Manufacturability","b":["cd"],"t":["sysbio"],"w":[]},
+{"k":"MFG 480","c":"MFG 480","n":"Product Design and Manufacturing","b":["ee","cd"],"t":["biotech"],"w":["W"]},
+{"k":"MFG 501","c":"MFG 501","n":"Topics in Global Operations","b":["ee","cd"],"t":[],"w":["F"],"cr":1.5},
+{"k":"MFG 504","c":"MFG 504","n":"Tauber Institute Project","b":["cd","pip"],"t":[],"w":[],"cr":3,"x":"For Profession in Practice there is no pre-approval: the committee reviews your work after the class ends.","ap":1},
+{"k":"MFG 605","c":"MFG 605","n":"Manufacturing and Supply Operations","b":["ee","cd"],"t":[],"w":["F","W"],"al":["TO 605"]},
+{"k":"MICRBIOL 405","c":"MICRBIOL 405","n":"Medical Microbiology and Infectious Disease","b":["cd"],"t":["biomech"],"w":[]},
+{"k":"MO 302","c":"MO 302","n":"Positively Leading People and Organizations","b":["cd"],"t":["biomech"],"w":[]},
+{"k":"MOVESCI 230","c":"MOVESCI 230","n":"Human Musculoskeletal Anatomy","b":["cd"],"t":[],"w":[],"al":["AES 230"]},
+{"k":"MOVESCI 231","c":"MOVESCI 231","n":"Human Musculoskeletal Anatomy Lab","b":["cd"],"t":["imaging"],"w":[],"al":["AES 231"]},
+{"k":"MOVESCI 241","c":"MOVESCI 241","n":"Exercise, Nutrition and Weight Control","b":["cd"],"t":[],"w":[],"al":["AES 241"]},
+{"k":"MOVESCI 435","c":"MOVESCI 435","n":"Biomechanics of Human Locomotion","b":["cd"],"t":["imaging"],"w":[]},
+{"k":"MOVESCI 488","c":"MOVESCI 488","n":"Independent Study","b":["pip"],"t":[],"w":[],"x":"Must be pre-approved by the BME Undergraduate Education Committee.","ap":1},
+{"k":"NERS 211","c":"NERS 211","n":"Introduction to Nuclear Engineering and Radiological Sciences","b":["cd"],"t":["sysbio"],"w":[],"cr":4},
+{"k":"NERS 250","c":"NERS 250","n":"Fundamentals of Nuclear Engineering and Radiological Sciences","b":["cd"],"t":["biotech","prehealth"],"w":[],"cr":4,"p":"NERS 320 and PHYSICS 240, before or alongside"},
+{"k":"NERS 312","c":"NERS 312","n":"Elements of Nuclear Engineering and Radiological Sciences II","b":["cd"],"t":[],"w":[],"cr":3,"p":"NERS 250 and 311"},
+{"k":"PHARMACOL 310","c":"PHARMACOL 310","n":"Pharmacology and Therapeutics","b":["cd"],"t":[],"w":[]},
+{"k":"PHARMSCI 300","c":"PHARMSCI 300","n":"Biopharmaceutics and Biology of Drug Delivery","b":["cd"],"t":[],"w":[]},
+{"k":"PHYSICS 390","c":"PHYSICS 390","n":"Introduction to Modern Physics","b":["cd"],"t":[],"w":[]},
+{"k":"PHYSIOL 404","c":"PHYSIOL 404","n":"Human Physiology Lab","b":["pip"],"t":["biotech","device","prehealth","sysbio"],"w":[]},
+{"k":"PHYSIOL 415","c":"PHYSIOL 415","n":"Lab Techniques in Biomedical Research","b":["cd"],"t":[],"w":[]},
+{"k":"PUBHLTH 200","c":"PUBHLTH 200","n":"Health and Society: Introduction to Public Health","b":["cd"],"t":[],"w":[]},
+{"k":"RADONCO 511","c":"RADONCO 511","n":"Radiological Physics and Dosimetry","b":["cd"],"t":[],"w":[]},
+{"k":"ROB 204","c":"ROB 204","n":"Introduction to Human-Robot Systems","b":["cd"],"t":[],"w":[],"cr":4,"p":"ENGR 100, intro programming, and linear algebra before or alongside"},
+{"k":"ROB 310","c":"ROB 310","n":"Robot Sensors and Signals","b":["ee","cd"],"t":["device"],"w":["W"],"cr":4,"p":"EECS 215 or BIOMEDE 211; linear algebra"},
+{"k":"ROB 498.009","c":"ROB 498.009","n":"Milli-, Micro- and Nanorobotics","b":["ee","cd"],"t":["tissue"],"w":["F"]},
+{"k":"ROB 599.011","c":"ROB 599.011","n":"Concepts in Medical Robotics","b":["cd","ee"],"t":[],"w":[]},
+{"k":"STATS 403","c":"STATS 403","n":"Introduction to Quantitative Research Methods","b":["cd"],"t":[],"w":[]},
+{"k":"STRATEGY 302","c":"STRATEGY 302","n":"Business Strategy Analysis","b":["cd"],"t":[],"w":[]},
+{"k":"TO 302","c":"TO 302","n":"Managing Business Operations","b":["cd"],"t":[],"w":[]},
+{"k":"WGS 220","c":"WGS 220","n":"Perspectives in Women's Health","b":["cd"],"t":[],"w":[]}
+];
+const GUIDE='https://docs.google.com/spreadsheets/d/1s6pkAon538csGOypWK0PcwY6HfHIPrtoYYKHkWzvNjQ';
+const ADVISING='https://bme.umich.edu/academics/undergraduate/undergrad-academic-advising/';
+const LEAD='https://www.engin.umich.edu/majors-programs/lead-through-engineering/';
+const DATA_DATE='December 15, 2026';
+const KEYS=['MD','BP','CM','RG','CD','EN','HC'];
+const YEARS={first:'First year',soph:'Sophomore',upper:'Junior or senior'};
+const BUCKETS={ee:{n:'Engineering Expertise',need:12},cd:{n:'Cross-Disciplinary',need:6},pip:{n:'Profession in Practice',need:3}};
+const TRACKS={biocomp:'Biocomputation',biomech:'Biomechanics',imaging:'Imaging and Bioelectrics',biotech:'Biotechnology and Pharma',device:'Medical Device Development',neural:'Neural Engineering',prehealth:'Pre-Health',sysbio:'Systems Biology',tissue:'Tissue Engineering'};
+const PRACTICES={purpose:'Purpose, people and impact',picture:'Big picture and real problem',direction:'Plans, decisions and direction',comm:'Communication and stakeholder learning',judgment:'Engineering judgment and risk',results:'Results, responsibility and reflection'};
+const DENIED={'PHYSICS 360':'Cross-Disciplinary','MECHENG 235':'Cross-Disciplinary','PHYSICS 430':'Engineering Expertise','MATSCIE 330':'Cross-Disciplinary','STATS 250':'Cross-Disciplinary, from Spring/Summer 2026 on'};
+
+const QS=[
+ {t:'What first drew you to biomedical engineering?',s:'Why you chose BME',o:[
+  ['I want to design physical things that fix medical problems.',{MD:3,EN:2,BP:1}],
+  ['I want to understand how living systems work, down to cells and molecules.',{BP:3,RG:2,CM:1}],
+  ['I want a strong science and engineering base for medical or health professional school.',{CM:4}],
+  ['I want to work with health data, AI or models of biology.',{CD:4,RG:1}],
+  ['I want to start something that changes how healthcare works.',{EN:4,HC:1}]]},
+ {t:'Which senior design project would you join?',s:'Design project',o:[
+  ['A needle attachment that prevents needlestick injuries. (A Michigan BME team, SafeSpike, won a 2025 NIH prize for one.)',{MD:4,CM:1}],
+  ['An eye-drop applicator for people with limited hand strength.',{MD:3,CM:2}],
+  ['A test for a dangerous pregnancy complication that works in a clinic without a full lab.',{CM:3,HC:2,CD:1}],
+  ['A nanoparticle that carries a cancer drug to a tumor, with lab tests of how fast it releases.',{BP:4,RG:2}],
+  ['Software that spots early disease in routine scans.',{CD:4,RG:1}]]},
+ {t:'You have a free summer after sophomore year. What do you do with it?',s:'Free summer',c:'Pick the one you would look forward to on a Monday morning.',o:[
+  ['Shadow clinicians and help with research at a hospital.',{CM:4,RG:1}],
+  ['Join a BME faculty lab.',{RG:4,BP:2}],
+  ['Intern in R&D at a medical device company.',{MD:5}],
+  ['Take a technical role at a biotech or pharma company.',{BP:4,RG:1}],
+  ['Work at a health-tech startup or on a healthcare consulting project.',{EN:3,HC:3}]]},
+ {t:'Where would you like to be five years after graduating?',s:'Five years out',o:[
+  ['In medical school or training for another clinical career.',{CM:5}],
+  ['Finishing a PhD and publishing research.',{RG:5}],
+  ['Leading product development at a device, pharma or biotech company.',{MD:3,BP:3}],
+  ['Founding or working at a health-tech startup.',{EN:5}],
+  ['Working in consulting, health policy or hospital administration.',{HC:5}]]},
+ {t:'Which of these courses would you take first?',s:'First course pick',c:'Ignore prerequisites and scheduling for now.',o:[
+  ['BIOMEDE 442, Introduction to Biomedical Imaging: how MRI, CT and ultrasound systems work.',{MD:4,EN:1}],
+  ['BIOMEDE 474, Introduction to Tissue Engineering: growing and repairing tissue with cells and materials.',{BP:4,RG:2}],
+  ['PHARMACOL 310, Pharmacology and Therapeutics: how drugs act on the body.',{CM:3,BP:1,RG:1}],
+  ['BIOMEDE 487, AI in Biomedical Engineering: machine learning on biomedical data.',{CD:5}],
+  ['ENTR 390.005, Introduction to Entrepreneurial Design: turning an idea into a venture.',{EN:4,HC:1}]]},
+ {t:'Where would you want to spend your working day?',s:'Workplace',o:[
+  ['In a hospital or clinic, with patients and care teams.',{CM:5}],
+  ['In a research lab.',{RG:3,BP:2}],
+  ['In company R&D, taking a product from bench to market.',{MD:4}],
+  ['At a small startup where everyone does several jobs.',{EN:4}],
+  ['With the people who run hospitals and set health policy.',{HC:4,CD:1}]]},
+ {t:'What do you most want to be able to say when you graduate?',s:'At graduation',o:[
+  ['“I have the science and clinical background to do well in health professional school.”',{CM:4}],
+  ['“I know one technical area deeply and contributed to real research in it.”',{RG:4,BP:2}],
+  ['“I can design, test and build engineering systems for clinical use.”',{MD:4}],
+  ['“I can analyze complex health data and build models from it.”',{CD:4,RG:1}],
+  ['“I can find a problem worth solving and build a team around it.”',{EN:3,HC:2}]]},
+ {t:'Which problem would you want to be the one to solve?',s:'Problem to solve',o:[
+  ['Getting a device through FDA clearance that clinicians are glad to use.',{MD:4,HC:1}],
+  ['Understanding a disease well enough to engineer a targeted treatment.',{BP:4,RG:3}],
+  ['Making the right call for a patient who trusts you.',{CM:5}],
+  ['Writing the algorithm that makes sense of a huge biological dataset.',{CD:5,RG:1}],
+  ['Taking a sketch to a product that millions of people use.',{EN:5}]]}
+];
+
+const PATHS={
+MD:{n:'Medical devices',l:'Devices',tr:'device',
+ d:'You build physical products that reach patients, and you work within what clinicians need and regulators require.',
+ roles:['R&D engineer','Product development engineer','Clinical engineer','Process engineer','Quality or regulatory specialist'],
+ tracks:['device','biomech','imaging'],
+ lead:{purpose:'SafeSpike, a Michigan BME team, interviewed nurses, patients, home caregivers and hospital administrators for its needle-safety device. Ask who uses the thing, and who gets hurt when it fails.',direction:'A clinical need is vague until someone turns it into requirements, roles and deadlines. Practice doing that on a project team.',judgment:'Materials, failure modes and regulatory route are all tradeoffs. Be able to explain the ones you chose.'},
+ steps:['Choose one kind of device, such as implants, imaging or wearables, and pick Engineering Expertise courses that relate to it.','Look for a device internship. It will not count as Profession in Practice, so plan a registered course for that.','Look at CHE 696 (Tech Innovation, Law and Regulation). The guide approves it for Engineering Expertise and for Cross-Disciplinary credit.'],
+ s:['BIOMEDE 332','BIOMEDE 331','BIOMEDE 442','BIOMEDE 456','BIOMEDE 476','CHE 696 Tech Innovation, Law, & Regulation','MECHENG 350','MECHENG 452','IOE 333','IOE 436','ENTR 560','ENTR 408','ENTR 500','MECHENG 250','ENTR 390.005','BIOMEDE 490','MDP'],
+ ex:['safer devices for people who give injections at home','designed and tested a spring mechanism through three prototypes','to test with users before polishing a design','work on product development at a device company']},
+BP:{n:'Biotech and pharma',l:'Biotech',tr:'biotech',
+ d:'You develop treatments, such as drug delivery systems, engineered cells or the processes that manufacture them.',
+ roles:['Research scientist','Drug development engineer','Bioprocess engineer','Formulation scientist','Analytical scientist'],
+ tracks:['biotech','tissue','sysbio'],
+ lead:{picture:'Know why an experiment matters to the treatment it supports, and what an unexpected result would mean.',judgment:'You will make go or no-go calls on incomplete data. Say what evidence would change your mind.',results:'Many experiments fail. Record what you learned and adjust the plan.'},
+ steps:['Use the Biotechnology and Pharma or Tissue Engineering track as a filter for your Engineering Expertise courses.','Email faculty whose papers interest you about joining their lab. Informal lab work will not count as Profession in Practice, but BIOMEDE 490 can with pre-approval.','Ask advising whether the roles you want expect a graduate degree, and how the SUGS program works.'],
+ s:['BIOMEDE 321','BIOMEDE 474','BIOMEDE 504','BIOMEDE 331','BIOMEDE 410','CHE 517','CHEM 351','MCDB 310','PHARMACOL 310','BIOLOGY 207','BIOLOGY 272','MCDB 436','CHEM 245','MCDB 429','CHEM 352','CHEM 246','BIOLOGY 226','BIOMEDE 490'],
+ ex:['getting drugs to tumors without harming healthy tissue','measured how fast hydrogels released a model drug','to question a clean result before I trust it','join a drug delivery team in industry']},
+CM:{n:'Medicine and health professions',l:'Clinical',tr:'prehealth',
+ d:'You want to care for patients directly, and you use BME to build the science and problem-solving behind that.',
+ roles:['Physician (MD or DO)','Physician assistant','Physician-scientist (MD-PhD)','Physical therapist','Clinical research coordinator'],
+ tracks:['prehealth','biomech'],
+ lead:{purpose:'Patient care starts with who bears the risk and what a good outcome means to them.',comm:'You will explain hard things to worried people and work in large care teams. Look for chances to practice listening.',picture:'A symptom often has causes outside the exam room. Ask about the rest of the patient’s life.'},
+ steps:['Meet with a pre-health advisor early to map prerequisites, the MCAT and application timing.','Check each prerequisite your target schools require against the Pre-Health track in the guide.','Plan clinical hours and Profession in Practice separately. Shadowing does not count toward the 3 credits.'],
+ s:['BIOMEDE 332','BIOMEDE 331','BIOMEDE 474','BIOMEDE 410','BIOMEDE 504','BIOMEDE 321','CHEM 351','ANATOMY 403','MOVESCI 230','PUBHLTH 200','PHARMACOL 310','MCDB 436','PHYSIOL 404','BIOLOGY 226','CHEM 246','BIOMEDE 490'],
+ ex:['helping people recover movement after injury','ran a physiology lab on how muscles fatigue','to explain technical results to people without a technical background','go to medical school']},
+RG:{n:'Research and graduate study',l:'Research',tr:'',
+ d:'You want to find things out and publish them. That usually means a PhD, and undergraduate research is how you test whether it suits you.',
+ roles:['PhD researcher','Postdoctoral fellow','University faculty','Government lab scientist','Principal scientist in industry'],
+ tracks:['sysbio','neural','tissue','biocomp','imaging'],
+ lead:{picture:'Before you design an experiment, ask why its question is worth answering now.',judgment:'You will decide when a method is valid and when you have enough data. Write your reasoning down.',results:'Report the results that went against you, and say what you changed because of them.'},
+ steps:['Join a lab as soon as you can. Write to faculty whose papers you have read, and say what interested you.','Register for BIOMEDE 490 with pre-approval, or ask advising whether your UROP project can count as Profession in Practice.','Ask advising about the SUGS program if you are considering a master’s or PhD at Michigan.'],
+ s:['BIOMEDE 311','BIOMEDE 474','BIOMEDE 514','BIOMEDE 517','BIOMEDE 504','BIOMEDE 487','BIOMEDE 536','MATH 217','MATH 425','STATS 403','BIOMEDE 503','BIOINF 540','BIOMEDE 490','BIOMEDE 510','MCDB 429','BIOINF 527'],
+ ex:['how heart muscle cells change in inherited disease','fitted a computer model to force recordings from single cells','to check which conclusions the data can support','do a PhD in cell mechanics']},
+CD:{n:'Computational health',l:'Computing',tr:'biocomp',
+ d:'You use data, models and algorithms to answer biological questions and improve care.',
+ roles:['Biomedical data scientist','Bioinformatician','Machine learning engineer (health)','Computational researcher','Health informatics analyst'],
+ tracks:['biocomp','sysbio','imaging'],
+ lead:{picture:'Before modeling anything, ask whether the data can answer the question at all.',judgment:'Know how your model fails and what that failure would do to a patient.',results:'Models drift as new data arrives. Keep checking yours after it works on the test set.'},
+ steps:['Use the Biocomputation or Systems Biology track as a filter for Engineering Expertise.','Take EECS 280 and 281 early if you want upper-level EECS courses. Most of them require both.','Build one project on public data such as PhysioNet or NCBI GEO. Plan a registered course such as BIOINF 527 for Profession in Practice.'],
+ s:['BIOMEDE 311','BIOMEDE 487','BIOMEDE 417','BIOMEDE 599.026','EECS 445','BIOINF 576','EECS 351','EECS 280','EECS 281','MATH 217','MATH 425','DATASCI 306','STATS 403','BIOINF 547','MCDB 416','BIOINF 527','EECS 441','BIOMEDE 490'],
+ ex:['catching disease earlier from routine scans','trained a classifier on a public ECG dataset','to check a model on patients it has never seen','build clinical software that doctors can trust']},
+EN:{n:'Startups and innovation',l:'Startups',tr:'device',
+ d:'You find a problem worth solving, build a team and make something new. Your technical depth makes the pitch credible.',
+ roles:['Startup founder','Product manager (health tech)','Venture capital associate','Innovation lead','Device entrepreneur'],
+ tracks:['device'],
+ lead:{purpose:'Talk to the people who have the problem before you decide what to build.',direction:'You will decide what to build, who to hire and when to change course, usually without enough information.',judgment:'Technical and business risks trade against each other. Learn to name the one that could end the project.'},
+ steps:['Visit the Center for Entrepreneurship (CFE) and ask which programs suit a student with an early idea.','Build real technical depth first. Choose one problem area and use Engineering Expertise to understand it.','Profession in Practice has several approved ENTR courses. ENTR 390.005 or 412 can double as time to work on an idea.'],
+ s:['BIOMEDE 332','BIOMEDE 331','BIOMEDE 410','BIOMEDE 442','MECHENG 350','CHE 696 Tech Innovation, Law, & Regulation','ENTR 500','ENTR 520','ENTR 530','ENTR 413','ENTR 408','ES 212','STRATEGY 302','ENTR 390.005','ENTR 412','ENTR 402','ENTR 405','MDP'],
+ ex:['making home care easier for older adults','interviewed 20 caregivers and built a prototype from what they said','to drop an idea when users do not need it','start a health-tech company']},
+HC:{n:'Healthcare strategy',l:'Strategy',tr:'',
+ d:'You work on how hospitals, companies and policy makers decide things, and your engineering background lets you judge the technology yourself.',
+ roles:['Healthcare consultant','Health technology strategist','Health policy analyst','Hospital administrator','Market access analyst'],
+ tracks:['device','prehealth'],
+ lead:{picture:'Clients often describe a symptom. Find the cause, then work out who gains or loses from each fix.',comm:'You will need trust from people at every level of an organization. Listen first, then explain the technical part plainly.',direction:'A good analysis ends in a decision someone can act on, with an owner and a date.'},
+ steps:['Use Cross-Disciplinary credits for approved business and public health courses such as STRATEGY 302, TO 302 and PUBHLTH 200.','Ask early about a Ross business minor or dual degree, because either one affects your whole plan.','Health economics and policy courses are not on the approved list. Get pre-approval before you enroll in one.'],
+ s:['BIOMEDE 332','BIOMEDE 331','BIOMEDE 442','BIOMEDE 487','IOE 413','IOE 333','CHE 696 Tech Innovation, Law, & Regulation','STRATEGY 302','TO 302','MO 302','PUBHLTH 200','ENTR 560','BIOMEDE 550','ENTR 390.005','ENTR 412','MDP','BIOMEDE 490'],
+ ex:['why useful devices take so long to reach hospitals','compared how two clinics schedule imaging','to ask who makes the decision before I analyze it','work in healthcare consulting']}
+};
+const YEARSTEP={
+ first:'You have time. Use the next two semesters to test your top direction cheaply: attend one talk, visit one lab or speak to one person who does the job.',
+ soph:'Most depth courses need BIOMEDE 211, 221, 231 or 241 first. Check the prerequisites in your plan before you register.',
+ upper:'Run your audit in Wolverine Access, then enter the courses you have already taken in the course plan. It will show what is left.'};
+
+// Pure logic: scoring and the depth audit. No DOM access, so test.js can run it in Node.
+const MAX=Object.fromEntries(KEYS.map(k=>[k,QS.reduce((a,q)=>a+Math.max(...q.o.map(o=>o[1][k]||0)),0)]));
+// ans[i] is [first, second]; a second choice splits the question two thirds to one third.
+function pointsFor(qi,a,k){
+  if(!a||!a.length)return 0;
+  const v=i=>QS[qi].o[i][1][k]||0;
+  return a.length===1?v(a[0]):v(a[0])*2/3+v(a[1])/3;
+}
+function score(ans){
+  return KEYS.map(k=>{
+    const by=QS.map((_,i)=>pointsFor(i,ans[i],k)), sum=by.reduce((x,y)=>x+y,0);
+    return{k,by,sum,pct:Math.round(sum/MAX[k]*100),raw:sum/MAX[k]};
+  }).sort((a,b)=>b.raw-a.raw);
+}
+// How many questions could move a different direction into first place if answered differently?
+function fragile(ans){
+  const top=score(ans)[0].k;
+  return QS.reduce((n,q,i)=>n+(q.o.some((_,j)=>{const t=ans.slice();t[i]=[j];return score(t)[0].k!==top;})?1:0),0);
+}
+const BY=Object.fromEntries(COURSES.map(c=>[c.k,c]));
+const isBME=c=>c.c.startsWith('BIOMEDE');
+const SEMINAR=['BIOMEDE 500','BIOMEDE 550'];
+const CLASH=[['BIOMEDE 331','CHE 341'],['BIOMEDE 487','CHE 696 Applied Data Science for Engineers']];
+const info=it=>it.own?{k:it.k,c:it.c,n:it.n,b:['ee','cd','pip'],t:[],w:[],own:1}:BY[it.k];
+// An item counts as done when its term is "taken".
+function tally(all){
+  // Of two courses that cannot be combined, only the first one added counts.
+  const plan=all.filter((i,n)=>!CLASH.some(p=>p.includes(i.k)&&all.slice(0,n).some(x=>x.k!==i.k&&p.includes(x.k))));
+  const of=b=>plan.filter(i=>i.b===b), sum=(l)=>l.reduce((a,i)=>a+i.cr,0);
+  const ee=of('ee'), bme=sum(ee.filter(i=>isBME(info(i)))), other=sum(ee)-bme;
+  // At least 6 of the 12 must be BIOMEDE, so at most 6 other credits can sit in this bucket.
+  const eeN=Math.min(12,bme+Math.min(other,6)), spill=bme+other-eeN;
+  const cd=of('cd'), sem=sum(cd.filter(i=>SEMINAR.includes(i.k))), cdRaw=sum(cd)-sem+Math.min(sem,1);
+  return{ee:eeN,bme,spill,sem,cd:Math.min(6,cdRaw+spill),cdRaw,pip:Math.min(3,sum(of('pip')))};
+}
+function audit(plan){
+  const all=tally(plan), done=tally(plan.filter(i=>i.when==='taken'));
+  return{...all,done,pending:b=>plan.some(i=>i.b===b&&i.when!=='taken'&&(info(i).own||info(i).ap)),total:all.ee+all.cd+all.pip,ok:{ee:all.ee>=12,cd:all.cd>=6,pip:all.pip>=3}};
+}
+function terms(now=new Date()){
+  // Next eight fall and winter terms, starting with the one after today.
+  const out=[];let y=now.getFullYear(),s=now.getMonth()>=8?'W':'F';if(s==='W')y++;
+  for(let i=0;i<8;i++){out.push({id:s+y,n:(s==='W'?'Winter ':'Fall ')+y});if(s==='W')s='F';else{s='W';y++;}}
+  return out;
+}
+const termName=id=>id==='taken'?'Already taken':id?({W:'Winter ',F:'Fall '}[id[0]]+id.slice(1)):'Not scheduled';
+function warnings(it,plan){
+  const c=info(it),w=[];
+  if(c.own)w.push('Not on the approved list. Get pre-approval from BME Advising before you enroll.');
+  if(it.when!=='taken'){
+    if(c.ap)w.push(it.k==='MFG 504'?'The committee reviews this after the class ends.':'Needs approval from BME Advising.');
+    if(c.b.includes('ee')&&!c.w.length&&!c.own&&c.k!=='BIOMEDE 452')w.push('The guide lists no term for this course. Ask whether it will run.');
+    else if(it.when&&c.w.length&&!c.w.includes(it.when[0]))w.push(`The guide lists this for ${c.w[0]==='W'?'winter':'fall'} only.`);
+    if(c.p==='Graduate standing')w.push('The bulletin requires graduate standing. Ask whether undergraduates can enroll.');
+  }
+  for(const n of late(it,plan))w.push(`The bulletin lists ${n} as a prerequisite, but your plan has it in the same term or later.`);
+  for(const p of CLASH)if(p.includes(it.k)&&plan.some(x=>x.k!==it.k&&p.includes(x.k)))w.push('You have also added a course that cannot be combined with this one. Only the first one added counts here.');
+  return w;
+}
+function questions(plan,a){
+  const q=[],add=(re,t)=>{const l=plan.filter(re).map(i=>info(i).c);if(l.length)q.push(t(l.join(', ')));};
+  add(i=>i.own,l=>`Can you pre-approve ${l}? It is not on the Depth Requirement Guide.`);
+  add(i=>info(i).ap,l=>`What approval do I need for ${l}, and by when?`);
+  add(i=>warnings(i,[]).some(w=>w.includes('no term')),l=>`Will ${l} be offered before I graduate?`);
+  add(i=>i.when!=='taken'&&info(i).p==='Graduate standing',l=>`Can an undergraduate enroll in ${l}?`);
+  add(i=>i.when!=='taken'&&info(i).p&&info(i).p!=='Graduate standing',l=>`Will I have the prerequisites in time for ${l}?`);
+  add(i=>info(i).cr==null&&!info(i).own,l=>`How many credits will ${l} carry?`);
+  add(i=>i.b==='ee'&&info(i).al&&isBME(info(i)),l=>`If I enroll in ${l} under another department’s number, does it still count toward the 6 BIOMEDE credits?`);
+  if(a.spill)q.push(`I have ${a.spill} Engineering Expertise ${a.spill===1?'credit':'credits'} beyond what that bucket can hold. Will ${a.spill===1?'it':'they'} count as Cross-Disciplinary?`);
+  if(plan.some(i=>CLASH.some(p=>p.includes(i.k)&&plan.some(x=>x.k!==i.k&&p.includes(x.k)))))q.push('Two courses in my plan cannot be combined. Which should I keep?');
+  for(const b in BUCKETS)if(!a.ok[b]){const n=BUCKETS[b].need-a[b];q.push(`What would you suggest for my last ${n===1?'':n+' '}${BUCKETS[b].n} ${n===1?'credit':'credits'}?`);}
+  return q;
+}
+
+// Course numbers named in a prerequisite line. "BIOMEDE 211, 231 and 241" carries the department forward.
+// Alternatives in brackets, such as "(or EECS 280)", are left out because the student may not need them.
+function codes(p){let d='';return [...(p||'').replace(/\(or[^)]*\)/g,'').matchAll(/([A-Z]{2,})\s(\d{3})|\b(\d{3})\b/g)].map(m=>{if(m[1])d=m[1];return d+' '+(m[2]||m[3]);});}
+const rank=id=>id==='taken'?0:+id.slice(1)*2+(id[0]==='F'?1:0);
+// Prerequisites that are in the plan but scheduled too late for this course.
+function late(it,plan){
+  const c=info(it);if(!c.p||!it.when||it.when==='taken')return [];
+  const own=codes(c.p),same=/alongside/.test(c.p);
+  return plan.filter(x=>x.when&&x.when!=='taken'&&own.includes(info(x).c)&&(rank(x.when)>rank(it.when)||(!same&&x.when===it.when))).map(x=>info(x).c);
+}
+// Terms a student in this year would normally use for depth courses, assuming four years and a winter graduation.
+function termWindow(year,now=new Date()){
+  const ay=now.getMonth()>=8?now.getFullYear():now.getFullYear()-1;
+  const end=rank('W'+(ay+{first:4,soph:3,upper:2}[year])),from={first:rank('F'+(ay+2)),soph:rank('F'+(ay+1)),upper:0}[year];
+  return terms(now).filter(t=>rank(t.id)>=from&&rank(t.id)<=end);
+}
+// Left out of drafts: each needs a prerequisite from outside the usual BME sequence, or another course first.
+const SKIP=['BIOMEDE 410','BIOMEDE 510','BIOMEDE 517','BIOMEDE 524','BIOMEDE 527','BIOMEDE 452','EECS 216','EECS 281','EECS 351','EECS 441','EECS 445','MECHENG 350','CHE 341','CHE 342','CHE 343'];
+const FIRST={'BIOMEDE 456':'BIOMEDE 332','IOE 436':'IOE 333'};
+const SENIOR=c=>/senior|BIOMEDE 418|221 and 418/i.test(c.p||'');
+// Add suggested courses until every requirement is covered, then give unscheduled courses a term.
+function draftPlan(plan,path,year,now=new Date()){
+  const out=plan.map(i=>({...i})),P=PATHS[path],has=k=>out.some(i=>i.k===k);
+  const sug=P.s.map(k=>BY[k]),more=COURSES.filter(c=>isBME(c)&&c.b.includes('ee')&&c.cr!=null&&!c.ap&&!P.s.includes(c.k)).sort((a,b)=>b.t.some(t=>P.tracks.includes(t))-a.t.some(t=>P.tracks.includes(t)));
+  const fits=(c,b)=>!has(c.k)&&c.b.includes(b)&&c.p!=='Graduate standing'&&!SKIP.includes(c.k)&&!SEMINAR.includes(c.k)&&!(FIRST[c.k]&&!has(FIRST[c.k]))&&!CLASH.some(p=>p.includes(c.k)&&p.some(has))&&!(c.b.includes('ee')&&!c.w.length&&c.k!=='BIOMEDE 490');
+  const add=(c,b)=>out.push({k:c.k,b,cr:c.cr??3,when:''});
+  const fill=(b,pool)=>{for(const c of pool){const a=audit(out);if(a.ok[b])return;
+    if(!fits(c,b))continue;
+    if(b==='ee'&&!isBME(c)&&a.ee-a.bme>=6)continue;
+    add(c,b);}};
+  fill('pip',[...sug.filter(c=>!c.b.includes('ee')||c.k==='BIOMEDE 490'),BY['BIOMEDE 490']]);
+  fill('ee',[...sug.filter(c=>!c.ap),...more]);
+  fill('cd',[...sug.filter(c=>!c.b.includes('ee')&&!c.ap),...sug.filter(c=>!c.ap),...more]);
+  return schedule(out,year,now);
+}
+// Give unscheduled courses (or just the one named) a term they run in, after their prerequisites.
+function schedule(out,year,now=new Date(),only){
+  const win=termWindow(year,now),load=id=>out.reduce((n,i)=>n+(i.when===id?i.cr:0),0);
+  const depth=(i,n=0)=>n>5?n:Math.max(n,...out.filter(x=>x!==i&&codes(info(i).p).includes(info(x).c)).map(x=>depth(x,n+1)));
+  for(const i of out.filter(i=>!i.when&&(!only||i.k===only)).sort((a,b)=>depth(a)-depth(b)||info(b).w.length%2-info(a).w.length%2)){
+    const c=info(i),pre=out.filter(x=>x!==i&&x.when&&codes(c.p).includes(info(x).c)).map(x=>rank(x.when));
+    const fit=win.filter((t,n)=>(!c.w.length||c.w.includes(t.id[0]))&&(!SENIOR(c)||n>=win.length-2)&&pre.every(r=>r<rank(t.id)));
+    if(fit.length)i.when=fit.reduce((a,t)=>load(t.id)<load(a.id)?t:a).id;
+  }
+  return out;
+}
+// Courses suggested for both directions.
+const shared=(a,b)=>PATHS[a].s.filter(k=>PATHS[b].s.includes(k)).map(k=>BY[k]);
+
+const $=s=>document.querySelector(s), main=$('#main');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STORE='bme-pathways-v2';
+const fresh=()=>({view:'home',year:'',q:0,ans:QS.map(()=>[]),path:'',cmp:'',plan:[],story:{},len:'short',f:{b:'ee',track:'',term:'',q:'',n:8,open:false}});
+let S=fresh();
+// Kept for this tab only, so a refresh is safe and every new visit starts blank.
+try{localStorage.removeItem(STORE);}catch(e){}
+try{const o=JSON.parse(sessionStorage.getItem(STORE));if(o&&o.ans&&o.ans.length===QS.length){S={...fresh(),...o,f:fresh().f};S.plan=S.plan.filter(i=>i.own||BY[i.k]);}}catch(e){}
+const save=()=>{try{sessionStorage.setItem(STORE,JSON.stringify(S));}catch(e){}};
+const finished=()=>S.ans.every(a=>a.length);
+const started=()=>S.ans.some(a=>a.length);
+const low=k=>PATHS[k].n.toLowerCase();
+const jobs=p=>p.roles.map((r,i)=>i&&/^[A-Z][a-z]/.test(r)&&!r.startsWith('PhD')?r[0].toLowerCase()+r.slice(1):r).join(', ');
+const path=()=>S.path||(finished()?score(S.ans)[0].k:'');
+const VIEWS={quiz:'Questions',paths:'Careers',plan:'Plan',summary:'Summary'};
+const TAG={ee:'Engineering',cd:'Cross-Disciplinary',pip:'Practice'};
+let two=false,picking=0;
+let toastT,before=null;
+// Pass the previous plan to offer Undo with the message.
+function say(m,prev){const l=$('#live');before=prev||null;l.innerHTML=`<span>${esc(m)}</span>${prev?'<button data-a="undo">Undo</button>':''}`;clearTimeout(toastT);toastT=setTimeout(()=>{if(l.contains(document.activeElement))return;l.textContent='';before=null;},prev?9000:2600);}
+const hush=()=>{$('#live').textContent='';before=null;};
+const copyPlan=()=>S.plan.map(i=>({...i}));
+
+// Every career path ranked by share of points, with the one being read highlighted.
+function ranked(R,sel){return `<ol class="rank-l">${R.map(r=>`<li><button id="lane-${r.k}" data-a="path" data-v="${r.k}" aria-pressed="${r.k===sel}"><span>${PATHS[r.k].n}</span><b>${r.pct}%</b><i aria-hidden="true">${r.pct?`<u style="width:${r.pct}%"></u>`:""}</i></button></li>`).join('')}</ol>`;}
+function optsHTML(qi){const q=QS[qi],a=S.ans[qi];return `<div class="opts" role="group" aria-label="Answers">${q.o.map((o,i)=>{const r=a.indexOf(i)+1;return `<button class="opt" id="opt-${i}" data-a="pick" data-v="${i}" data-r="${r||''}" aria-pressed="${!!r}"><span>${o[0]}</span>${two&&r?`<span class="rank">${r===1?'First':'Second'}</span>`:''}</button>`;}).join('')}</div>`;}
+const rowsOf=ans=>Object.fromEntries(score(ans).map(r=>[r.k,r]));
+
+const V={
+home(){const fin=finished(),i=S.ans.findIndex(a=>!a.length),n=S.ans.filter(a=>a.length).length;
+ return `<div class="wrap hero"><div><h1 tabindex="-1">Find a BME career that fits, then plan your depth courses</h1>
+ <p class="lead">${fin?'Your answers and plan stay here until you close this tab':'Answer eight quick questions. You get your closest career paths and a draft plan for all 21 depth credits.'}</p>
+ ${fin?`<div class="row"><button class="btn" data-a="go" data-v="${S.plan.length?'plan':'paths'}">${S.plan.length?'Open your plan':'See your careers'}</button><button class="txt" data-a="reset">Start over</button></div>`:`<button class="txt" data-a="go" data-v="plan">${S.plan.length?'Open your plan':'I already know my path'}</button>${n?' <button class="txt" style="margin-left:20px" data-a="reset">Start over</button>':''}`}</div>
+ ${fin?`<section aria-label="Your careers"><h2 class="s">Your closest career paths</h2>${ranked(score(S.ans),score(S.ans)[0].k)}</section>`
+ :`<section class="first" aria-label="Question ${i+1}"><p class="soft small">${n?`${n} of 8 answered`:'Question 1 of 8'}</p><h2>${QS[S.q=i].t}</h2>${optsHTML(i)}</section>`}</div>`;},
+
+quiz(){const q=QS[S.q],a=S.ans[S.q],last=S.q===QS.length-1;
+ return `<div class="wrap quiz"><div class="prog">${S.q?'<button class="txt" data-a="back">Back</button>':''}<div aria-hidden="true"><i style="width:${(S.q+1)/QS.length*100}%"></i></div><span>${S.q+1} of ${QS.length}</span></div>
+ <h1 tabindex="-1">${q.t}</h1>${q.c?`<p class="soft">${q.c}</p>`:''}${optsHTML(S.q)}
+ <div class="acts">${a.length?`<button class="btn" id="next" data-a="next">${last?'See your careers':'Next'}</button>`:''}<button class="txt soft" id="two" data-a="two" aria-pressed="${two}">${two?'Pick just one':'Torn? Pick two'}</button>${two?'<span class="soft small">Your second choice counts for a third</span>':''}</div></div>`;},
+
+paths(){
+ const fin=finished(),R=fin?score(S.ans):KEYS.map(k=>({k,pct:0})),rows=rowsOf(S.ans),sel=path()||'MD',p=PATHS[sel],[a,b]=R,gap=a.pct-b.pct,near=fin&&gap<=8,other=sel===a.k?b.k:a.k;
+ const intro=fin?`<h1 tabindex="-1">${near?`It is close between ${low(a.k)} and ${low(b.k)}`:`Your closest match is ${low(a.k)}`}</h1><p class="lede">${near?'Read both before you choose courses':fragile(S.ans)?'Changing one answer could put another path first, so treat this as a starting point':'No single answer would change your top result'}</p>`
+  :`<h1 tabindex="-1">Seven career paths from BME</h1><p class="lede">Read about any of them, or answer eight questions to see which fit you</p>`;
+ if(S.cmp&&S.cmp!==sel)return `<div class="wrap sec">${compareHTML(sel,S.cmp,fin?rows:null)}</div>`;
+ return `<div class="wrap sec">${intro}<div class="split"><section aria-label="Career paths">${fin?ranked(R,sel):`<ol class="rank-l plain">${KEYS.map(k=>`<li><button id="lane-${k}" data-a="path" data-v="${k}" aria-pressed="${k===sel}"><span>${PATHS[k].n}</span></button></li>`).join('')}</ol>`}
+ <div class="row under">${fin?`<button class="txt small" data-a="edit" data-v="0">Change your answers</button>`:`<button class="btn" data-a="go" data-v="quiz">${started()?'Continue the questions':'Start the questions'}</button>`}</div></section>
+ <article class="detail" id="detail"><h2 id="pathh" tabindex="-1">${p.n}</h2><p class="lede">${p.d}</p>
+ <div class="row go"><button class="btn" data-a="planfor" data-v="${sel}">Plan courses for this path</button><button class="txt" data-a="compare" data-v="${sel},${other}">Compare with ${low(other)}</button></div>
+ <h3>Jobs to look up</h3><p>${jobs(p)}</p>
+ <h3>What to do next</h3><ol class="steps">${S.year?`<li><span>${YEARSTEP[S.year]}</span></li>`:''}${p.steps.map(s=>`<li><span>${s}</span></li>`).join('')}</ol>
+ ${fin?`<details><summary>Why it scored ${rows[sel].pct}%</summary><p class="soft small">These answers added the most. The percentage is the share of points this path could have earned, not a prediction of how well you would do.</p>${whyHTML(sel,rows,4)}</details>`:''}
+ <details><summary>Skills and BME tracks</summary><dl class="prac">${Object.entries(p.lead).map(([k,t])=>`<div><dt><b>${PRACTICES[k]}</b></dt><dd class="soft">${t}</dd></div>`).join('')}</dl><p class="soft small">From Michigan Engineering’s <a href="${LEAD}" target="_blank" rel="noopener">six leadership practices</a>. Related tracks, all optional: ${p.tracks.map(t=>TRACKS[t]).join(', ')}.</p></details></article></div></div>`;},
+
+plan(){const f=S.f,p=path();
+ return `<div class="wrap sec"><div id="top">${planTop()}</div><div id="board">${boardHTML()}</div>
+ <details class="add" id="courses"${f.open?' open':''}><summary class="btn alt">${S.plan.length?'Add or swap a course':'Choose courses myself'}</summary><p class="soft small">${p?`Courses for ${low(p)} come first. `:''}All are from the <a href="${GUIDE}" target="_blank" rel="noopener">BME Depth Requirement Guide</a>.</p>
+ <div class="tabs" role="group" aria-label="Requirement">${Object.entries(BUCKETS).map(([k,b])=>`<button id="b-${k}" data-a="bucket" data-v="${k}" aria-pressed="${f.b===k}">${b.n}</button>`).join('')}</div>
+ <div class="filters"><div><label class="sr" for="fq">Search courses</label><input type="search" id="fq" value="${esc(f.q)}" placeholder="Search by name or number" autocomplete="off"></div>
+ <div><label class="sr" for="ft">Track</label><select id="ft"><option value="">Any track</option>${Object.entries(TRACKS).map(([k,n])=>`<option value="${k}"${f.track===k?' selected':''}>${n}</option>`).join('')}</select></div>
+ <div><label class="sr" for="fw">Term</label><select id="fw"><option value="">Any term</option><option value="F"${f.term==='F'?' selected':''}>Fall</option><option value="W"${f.term==='W'?' selected':''}>Winter</option></select></div></div>
+ <div id="list">${listHTML()}</div>
+ <details class="off"><summary>My course is not listed</summary><form id="own" class="own"><div class="field"><label for="oc">Course number</label><input type="text" id="oc" required maxlength="24" placeholder="HMP 200"></div><div class="field"><label for="on">Course name</label><input type="text" id="on" maxlength="80"></div><button class="btn alt">Add</button></form></details></details></div>`;},
+
+story(){const k=path(),ex=k?PATHS[k].ex:['a health problem you care about','describe one thing you did','say what you would do differently now','say what you want to do after graduating'];
+ const F=[['topic','I want to work on'],['did','In a project, lab or course, I'],['learned','It taught me'],['next','Next, I want to']];
+ return `<div class="wrap sec"><h1 tabindex="-1">Answer “why BME?”</h1><p class="lede">Finish four sentences and edit the draft until it sounds like you</p>
+ <div class="story"><form onsubmit="return false">${F.map(([id,l],n)=>`<div class="field"><label for="s-${id}">${l}…</label><textarea id="s-${id}" data-s="${id}" rows="2" maxlength="400" aria-describedby="h-${id}">${esc(S.story[id]||'')}</textarea><p class="small soft" id="h-${id}">For example: ${esc(ex[n])}</p></div>`).join('')}</form>
+ <section aria-label="Draft"><div class="tabs" role="group" aria-label="Draft length">${[['short','To say out loud'],['long','For an application']].map(([x,t])=>`<button id="d-${x}" data-a="length" data-v="${x}" aria-pressed="${x===S.len}">${t}</button>`).join('')}</div><p class="said" id="drafts">${draft(S.len)}</p><div class="row"><button class="btn" data-a="go" data-v="summary">Done</button><button class="txt" data-a="copydraft">Copy</button></div></section></div></div>`;},
+
+summary(){const a=audit(S.plan),fin=finished(),R=score(S.ans),k=path(),qs=questions(S.plan,a);
+ return `<div class="wrap sec sheet"><div class="sheet-h"><div><h1 tabindex="-1">BME plan for advising</h1><p class="soft" style="margin-top:4px">${[S.year?YEARS[S.year]:'',new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})].filter(Boolean).join(', ')}</p></div>
+ <div class="row noprint"><button class="txt" data-a="copysum">Copy as text</button><button class="btn" data-a="print">Print or save as PDF</button></div></div>
+ <section class="sheet-g"><div><h2 class="s">Career path</h2>${fin?`<table><tbody>${R.slice(0,3).map(r=>`<tr><td>${PATHS[r.k].n}${r.k===k?' (exploring)':''}</td><td class="num">${r.pct}%</td></tr>`).join('')}</tbody></table>`:`<p>${k?`Exploring ${low(k)}.`:'Not chosen yet.'} <button class="txt noprint" data-a="go" data-v="quiz">${started()?'Finish':'Answer'} the questions</button></p>`}</div>
+ <div><h2 class="s">${a.total} of 21 credits planned${Object.keys(BUCKETS).some(a.pending)?', some awaiting approval':''}</h2><table><tbody>${Object.entries(BUCKETS).map(([b,x])=>`<tr><td>${x.n}${b==='ee'?` <span class="soft">(${a.bme} BIOMEDE, minimum 6)</span>`:''}</td><td class="num">${a[b]} of ${x.need}</td></tr>`).join('')}</tbody></table></div></section>
+ <section><h2 class="s">Courses</h2>${S.plan.length?`<table class="by"><thead><tr><th scope="col">Course</th><th scope="col">Requirement</th><th scope="col">Term</th><th scope="col" class="num">Credits</th></tr></thead><tbody>${sortedPlan().map(i=>{const c=info(i);return `<tr><td><span class="code">${esc(c.c)}</span> ${esc(c.n)}</td><td>${BUCKETS[i.b].n}</td><td>${termName(i.when)}</td><td class="num">${i.cr}${c.cr==null?'*':''}</td></tr>`;}).join('')}</tbody></table>${S.plan.some(i=>info(i).cr==null)?'<p class="small soft" style="margin-top:8px">* Credits entered by hand or assumed. Check them in the course guide.</p>':''}`:'<p>No courses yet. <button class="txt noprint" data-a="go" data-v="plan">Open your plan</button></p>'}</section>
+ <section><h2 class="s">Questions to ask</h2><ul class="ask">${qs.map(q=>`<li>${esc(q)}</li>`).join('')||'<li>Does this plan meet every depth requirement?</li>'}</ul></section>
+ ${Object.values(S.story).some(v=>v&&v.trim())?`<section><h2 class="s">Why BME</h2><p class="measure">${draft('short',false)}</p><button class="txt noprint" data-a="go" data-v="story">Edit</button></section>`:`<section class="noprint"><h2 class="s">Why BME</h2><p class="soft">Interviewers and advisors often ask. Finish four sentences and get a short answer you can add here.</p><button class="txt" data-a="go" data-v="story">Write my answer</button></section>`}
+ <p class="small soft" style="margin-top:32px">Made with an unofficial prototype. Course data was read on ${DATA_DATE}. BME Advising makes the final decision.</p>
+ <div class="row noprint" style="margin-top:32px"><a href="${ADVISING}" target="_blank" rel="noopener">Book an advising appointment</a><button class="txt" style="font-weight:400" data-a="reset">Clear everything</button></div></div>`;}
+};
+
+function whyHTML(k,rows,n){const w=QS.map((q,i)=>({i,p:rows[k].by[i]})).filter(x=>x.p>=1).sort((x,y)=>y.p-x.p).slice(0,n);
+ return w.length?`<ul>${w.map(w=>{const j=S.ans[w.i].find(j=>QS[w.i].o[j][1][k]);return `<li>${QS[w.i].o[j][0]}</li>`;}).join('')}</ul>`:'<p class="soft">None of your answers added much to this direction.</p>';}
+function compareHTML(x,y,rows){const both=shared(x,y).filter(c=>c.p!=='Graduate standing');
+ const col=k=>{const p=PATHS[k];return `<article><div><h2>${p.n}${rows?` <span class="soft">${rows[k].pct}%</span>`:''}</h2><p class="soft">${p.d}</p></div>
+ <div><h3>Jobs to look up</h3><p>${jobs(p)}</p></div><div><h3>A good first step</h3><p>${p.steps[0]}</p></div>
+ <div><button class="btn" data-a="planfor" data-v="${k}">Plan for ${low(k)}</button></div></article>`;};
+ return `<button class="txt" data-a="choose" data-v="${x}">Back to all careers</button><div class="bar"><h1 id="pathh" tabindex="-1">Side by side</h1><div class="pick"><label for="cmp">Compare with</label><select id="cmp">${KEYS.filter(k=>k!==x).map(k=>`<option value="${k}"${y===k?' selected':''}>${PATHS[k].n}</option>`).join('')}</select></div></div><div class="cmp">${col(x)}${col(y)}</div>
+ <h2 class="s" style="margin-top:56px">Courses that suit both</h2><p class="soft">${both.length?'Start here if you are undecided':'These two share no suggested courses. Most BIOMEDE courses still count toward Engineering Expertise either way.'}</p><div style="margin-top:8px">${both.map(bothRow).join('')}</div>`;}
+const addBtn=(c,a,inn)=>`<button class="btn alt${inn?' in':''}" id="add-${esc(c.k)}" data-a="${inn?'drop':a}" data-v="${esc(c.k)}" aria-label="${inn?'Remove':'Add'} ${c.c} ${esc(c.n)}">${inn?'Remove':'Add'}</button>`;
+const inPlan=c=>S.plan.some(i=>i.k===c.k);
+const bothRow=c=>`<div class="course"><div><span class="code">${c.c}</span> ${esc(c.n)}<div class="small soft">${BUCKETS[c.b[0]].n}${c.cr!=null?`, ${c.cr} ${c.cr===1?'credit':'credits'}`:''}</div></div>${addBtn(c,'addto',inPlan(c))}</div>`;
+
+const blkId=k=>'blk-'+esc(k).replace(/[^\w.-]/g,'_');
+function startHTML(note){const k=path();return `<h1 tabindex="-1">${k?'What year are you?':'Start your plan'}</h1><p class="lede">${note}</p>
+ <div class="pathline"><label for="sd">Career path</label><select id="sd"><option value="">Choose one</option>${KEYS.map(x=>`<option value="${x}"${x===k?' selected':''}>${PATHS[x].n}</option>`).join('')}</select></div>
+ <p class="yl" id="yl">Your year</p><div class="years" role="group" aria-labelledby="yl">${Object.entries(YEARS).map(([y,n])=>`<button class="opt" data-a="draft" data-v="${y}">${n}</button>`).join('')}</div>`;}
+// The one thing to do next, in words, above the credit check.
+function planTop(){const a=audit(S.plan),left=21-a.total,k=path();
+ if(!S.plan.length)return startHTML('You get a draft that covers all 21 depth credits, and you can change anything in it');
+ const chk=S.plan.filter(needs).length;
+ return `<div class="sheet-h"><div><h1 tabindex="-1">${left?`${a.total} of 21 credits planned`:'Your plan covers all 21 credits'}</h1><p class="lede">${left?'Fill the rest with suggestions, or add courses yourself':chk?`${chk} ${chk===1?'course needs':'courses need'} a closer look. Select ${chk===1?'it':'one'} to see why.`:'Select a course to move or remove it'}</p></div>
+ <div class="row"><button class="txt" data-a="clear">Start over</button>${left?`<button class="btn" data-a="fill">Fill the last ${left}</button>`:'<button class="btn" data-a="go" data-v="summary">See the summary</button>'}</div></div><section class="need" aria-label="Credit check">${auditHTML()}</section>`;}
+const needs=i=>i.when!=='taken'&&warnings(i,S.plan).length;
+function boardHTML(){if(!S.plan.length)return '';
+ const T=terms(),used=S.plan.map(i=>i.when),sched=[...new Set(used.filter(w=>w&&w!=='taken'))].sort((a,b)=>rank(a)-rank(b));
+ const all=[...new Set([...T.map(t=>t.id),...sched])].sort((a,b)=>rank(a)-rank(b));
+ const mid=sched.length?all.filter(t=>rank(t)>=rank(sched[0])&&rank(t)<=rank(sched.at(-1))):[];
+ const lanes=[...(used.includes('')?['']:[]),...(used.includes('taken')?['taken']:[]),...mid];
+ return `<h2 class="sr" tabindex="-1">Courses by term</h2><div class="lanes" style="--n:${lanes.length}">${lanes.map(t=>{const l=S.plan.filter(i=>i.when===t),n=l.reduce((x,i)=>x+i.cr,0);
+ return `<section class="lane" aria-label="${termName(t)}"><h3>${termName(t)}<span>${n?`${n} cr`:''}</span></h3>${l.map(i=>{const c=info(i);return `<button class="blk" id="${blkId(i.k)}" data-a="show" data-v="${esc(i.k)}" aria-haspopup="dialog"><b>${esc(c.c)}</b><span>${esc(c.n)}</span><small><i class="${i.b}"></i>${TAG[i.b]}, ${i.cr} cr</small>${needs(i)?'<em>Needs a look</em>':''}</button>`;}).join('')}${t&&t!=='taken'&&n>12?'<p class="small">That is a lot of depth courses for one term.</p>':''}</section>`;}).join('')}</div>`;}
+
+function auditHTML(){const a=audit(S.plan);
+ const msg={ee:a.ok.ee?'Covered':a.bme<6?`Needs ${6-a.bme} more BIOMEDE credits, 300-level or higher`:'BIOMEDE minimum met',
+  cd:a.spill?`Includes ${Math.min(a.spill,Math.max(0,6-Math.min(6,a.cdRaw)))||0} extra Engineering Expertise credits`:a.ok.cd?'Covered':'200-level or higher',
+  pip:a.ok.pip?'Covered':'A registered hands-on course'};
+ if(a.spill&&a.cdRaw>=6)msg.cd='Covered';
+ for(const b in BUCKETS)if(a.ok[b]&&a.pending(b))msg[b]='Covered if advising approves';
+ return Object.entries(BUCKETS).map(([k,b])=>`<div><h2 class="s">${b.n}<span>${a[k]} of ${b.need}</span></h2><div class="meter" aria-hidden="true"><i class="${k}" style="--w:${a[k]/b.need*100}%"></i></div><p>${msg[k]}${a.done[k]?`. ${a.done[k]} already taken`:''}</p></div>`).join('');}
+
+function matches(){const f=S.f,q=f.q.trim().toLowerCase().replace(/\bbme\b/,'biomede'),p=path(),sg=p?PATHS[p].s:[];
+ return COURSES.filter(c=>c.b.includes(f.b)&&(!f.track||c.t.includes(f.track))&&(!f.term||c.w.includes(f.term))&&(!q||(c.c+' '+c.n+' '+(c.al||[]).join(' ')).toLowerCase().includes(q)))
+ .map((c,i)=>({c,i,s:sg.includes(c.k)&&!(f.b==='cd'&&isBME(c)&&c.b.includes('ee'))?sg.indexOf(c.k):(f.b==='ee'&&!c.w.length?2000:1000)})).sort((x,y)=>x.s-y.s||x.i-y.i).map(x=>({...x.c,sug:x.s<1000}));}
+const offered=c=>c.w.length===2?'Fall and winter':c.w[0]==='F'?'Fall':c.w[0]==='W'?'Winter':'';
+function listHTML(){const f=S.f,l=matches(),n=f.n;
+ const key=f.q.trim().toUpperCase().replace(/\s+/g,' '),no=Object.keys(DENIED).find(d=>key&&(d===key||d.replace(' ','')===key.replace(' ','')));
+ const nn=no?`<p class="empty"><span class="flag">${no} is not approved</span> for ${DENIED[no]}.</p>`:'';
+ if(!l.length)return nn||`<p class="empty">No approved ${BUCKETS[f.b].n} course matches. Try another requirement above, clear a filter, or add the course as unlisted and ask for pre-approval.</p>`;
+ return nn+`<p class="sr" role="status">${l.length} ${l.length===1?'course':'courses'}</p>`+l.slice(0,n).map(c=>{
+ const meta=[c.cr!=null?c.cr+(c.cr===1?' credit':' credits'):'Credits not listed',offered(c)||(c.b.includes('ee')&&c.k!=='BIOMEDE 452'?'no term listed':''),c.p?`requires ${c.p}`:''].filter(Boolean).join(', ');
+ return `<div class="course"><div><span class="code">${c.c}</span> ${esc(c.n)}<div class="small soft">${meta}${c.x?`. ${c.x}`:''}</div></div>${addBtn(c,'add',inPlan(c))}</div>`;}).join('')+(l.length>n?`<button class="btn alt more" id="more" data-a="more">Show more of ${l.length}</button>`:'');}
+const ORDER=()=>['taken',...terms().map(t=>t.id)];
+const sortedPlan=()=>{const o=ORDER(),r=i=>{const x=o.indexOf(i.when);return x<0?99:x;};return S.plan.slice().sort((a,b)=>r(a)-r(b));};
+function editHTML(k){const i=S.plan.find(x=>x.k===k),c=info(i),T=terms(),w=warnings(i,S.plan),max=k==='BIOMEDE 452'?2:k==='MDP'&&i.b==='pip'?3:6,known=T.some(t=>t.id===i.when)||i.when==='taken'||!i.when;
+ if(c.cr==null&&!c.own)w.push('The guide gives no credit count, so this starts at 3. Correct it here.');
+ return `<h2 id="ed-h">${esc(c.c)}</h2><p>${esc(c.n)}</p><p class="soft small" style="margin-top:4px">${[offered(c)&&`Offered ${offered(c).toLowerCase()}`,c.p&&`Requires ${c.p}`,c.al&&`Also listed as ${c.al.join(', ')}`].filter(Boolean).join('. ')}</p>
+ <div class="grid"><div class="field"><label for="e-when">Term</label><select id="e-when" data-e="when"><option value="">Not scheduled</option><option value="taken"${i.when==='taken'?' selected':''}>Already taken</option>${known?'':`<option value="${esc(i.when)}" selected>${esc(termName(i.when))}</option>`}${T.map(t=>`<option value="${t.id}"${i.when===t.id?' selected':''}>${t.n}</option>`).join('')}</select></div>
+ <div class="field"><label for="e-cr">Credits</label><input type="number" id="e-cr" data-e="cr" min="0.5" max="${max}" step="0.5" value="${i.cr}"></div>
+ ${c.b.length>1?`<div class="field wide"><label for="e-b">Counts as</label><select id="e-b" data-e="b">${c.b.map(y=>`<option value="${y}"${y===i.b?' selected':''}>${BUCKETS[y].n}</option>`).join('')}</select></div>`:''}</div>
+ ${w.length?`<div class="notes">${w.map(t=>`<p>${t}</p>`).join('')}</div>`:''}<div class="row"><button class="txt" data-a="remove">Remove</button><button class="btn" data-a="close">Done</button></div>`;}
+
+const names=l=>{const n=l.map(i=>{const c=info(i);return c.n?`${c.n} (${c.c})`:c.c;});return n.length<2?n.join(''):n.length===2?n.join(' and '):n.slice(0,-1).join(', ')+' and '+n.at(-1);};
+function draft(kind,marks=true){
+ const gap=t=>marks?`<span class="gap">[${t}]</span>`:'______';
+ const v=(id,t)=>{let x=(S.story[id]||'').trim().replace(/[.\s]+$/,'');return x?esc(x):gap(t);};
+ const pk=b=>S.plan.filter(i=>i.b===b),split=l=>[l.filter(i=>i.when==='taken'),l.filter(i=>i.when!=='taken')];
+ const [et,ep]=split(pk('ee')),cd=pk('cd'),[ct,cp]=split(cd),[pt,pp]=split(pk('pip'));
+ const s=[`I chose biomedical engineering because I want to work on ${v('topic','a problem you care about')}.`];
+ const cap=kind==='short'?2:4;
+ const list=(t,p,tail,lead='')=>{const a=t.slice(0,cap),b=p.slice(0,Math.max(0,cap-a.length));const r=[];if(a.length)r.push(`${lead}I took ${esc(names(a))}${tail}.`);if(b.length)r.push(`${a.length?'':lead}I ${a.length?'also plan':'plan'} to take ${esc(names(b))}${a.length?'':tail}.`);return r;};
+ if(et.length+ep.length)s.push(...list(et,ep,' to learn the engineering behind it'));else s.push(`I picked ${gap('two or three courses from your plan')} to learn the engineering behind it.`);
+ if(kind==='long'&&cd.length)s.push(...list(ct,cp,'','Alongside that, '));
+ if(kind==='long'&&pt.length+pp.length)s.push(...list(pt,pp,'','For hands-on experience, '));
+ s.push(`In a recent project, I ${v('did','one thing you did')}.`,`It taught me ${v('learned','what changed in how you work')}.`,`Next, I want to ${v('next','your next step')}.`);
+ return s.join(' ');}
+const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent;};
+async function copy(t){try{await navigator.clipboard.writeText(t);say('Copied');}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy');}catch(_){}a.remove();say(ok?'Copied':'Your browser blocked copying. Select the text and copy it yourself.');}}
+function summaryText(){const a=audit(S.plan),L=['BME plan to bring to advising',''];
+ if(finished())L.push('Career paths: '+score(S.ans).slice(0,3).map(r=>`${PATHS[r.k].n} ${r.pct}%`).join('; '));
+ L.push(`Credits planned: ${a.total} of 21`);
+ for(const b in BUCKETS){L.push('',`${BUCKETS[b].n}: ${a[b]} of ${BUCKETS[b].need}`);S.plan.filter(i=>i.b===b).forEach(i=>{const c=info(i);L.push(`- ${c.c} ${c.n}, ${i.cr} credits${c.cr==null?' (unconfirmed)':''}, ${termName(i.when).toLowerCase().replace(/^(fall|winter)/,m=>m[0].toUpperCase()+m.slice(1))}`);});}
+ L.push('','Questions to ask');questions(S.plan,a).forEach(q=>L.push('- '+q));return L.join('\n');}
+
+function nav(){const v=S.view==='story'?'summary':S.view;$('#nav').innerHTML=Object.entries(VIEWS).map(([k,n],i)=>`<button data-a="go" data-v="${k}"${v===k?' aria-current="page"':''}><span>${i+1}</span>${n}</button>`).join('');}
+function render(focus){if(!V[S.view])S.view='home';main.innerHTML=V[S.view]();nav();save();
+ if(focus==='top'){scrollTo(0,0);const h=main.querySelector('[tabindex="-1"]');if(h)h.focus({preventScroll:true});$('#nav [aria-current]')?.scrollIntoView({block:'nearest',inline:'center'});}
+ else if(focus)document.getElementById(focus)?.focus({preventScroll:true});}
+function go(v){clearTimeout(picking);picking=0;two=false;hush();S.view=v;if(v==='quiz'&&!finished()){const i=S.ans.findIndex(a=>!a.length);S.q=i;}two=v==='quiz'&&S.ans[S.q].length===2;render('top');}
+function refreshPlan(focus){if(S.view!=='plan'){const y=scrollY;render(focus);scrollTo(0,y);return;}
+ const el=$('#courses');el.querySelector('summary').textContent=S.plan.length?'Add or swap a course':'Choose courses myself';const y=el.getBoundingClientRect().top;$('#top').innerHTML=planTop();$('#board').innerHTML=boardHTML();
+ $('#list').innerHTML=listHTML();if(y<innerHeight/2)scrollBy(0,el.getBoundingClientRect().top-y);save();if(focus)document.getElementById(focus)?.focus({preventScroll:true});}
+const ed=$('#ed');let edK='';
+ed.addEventListener('close',()=>{document.getElementById(blkId(edK))?.focus();});
+
+const A={
+ go,
+ // One click answers and moves on. In "pick two" mode the Next button moves on instead.
+ pick(v){v=+v;if(picking)return;const a=S.ans[S.q],i=a.indexOf(v);S.path='';
+  if(two){if(i>=0)a.splice(i,1);else if(a.length<2)a.push(v);else a[1]=v;render('opt-'+v);return;}
+  S.ans[S.q]=[v];if(S.view==='home'){S.view='quiz';A.next();return;}
+  render('opt-'+v);picking=setTimeout(()=>{picking=0;if(S.view==='quiz')A.next();},260);},
+ two(){two=!two;if(!two)S.ans[S.q].length=Math.min(1,S.ans[S.q].length);render('two');},
+ show1(){two=S.ans[S.q].length===2;render('top');},
+ next(){if(!S.ans[S.q].length)return;if(S.q<QS.length-1){S.q++;A.show1();}else{const i=S.ans.findIndex(a=>!a.length);if(i>=0){S.q=i;A.show1();say('This question still needs an answer');return;}two=false;S.view='paths';S.cmp='';render('top');}},
+ back(){clearTimeout(picking);picking=0;S.q--;A.show1();},
+ edit(v){S.q=+v;S.view='quiz';A.show1();},
+ path(v){S.path=v;S.cmp='';if(S.view!=='paths'){S.view='paths';render('top');return;}const y=scrollY;render('lane-'+v);scrollTo(0,y);const h=$('#pathh');if(h.getBoundingClientRect().top>innerHeight*.75){h.scrollIntoView();h.focus({preventScroll:true});}},
+ planfor(v){S.path=v;S.cmp='';S.view='plan';S.f.track='';render('top');},
+ draft(y){const k=$('#sd')?$('#sd').value:path();if(!k){$('#sd').focus();say('Choose a career path first');return;}const prev=copyPlan();S.path=k;S.year=y;S.plan=draftPlan(prev,k,y);const n=S.plan.length-prev.length;S.f.open=false;render('top');say(`${n} ${n===1?'course':'courses'} added`,prev);},
+ fill(){if(path()&&S.year)A.draft(S.year);else{const b=$('#top');b.innerHTML=startHTML('We keep your courses and fill in the rest');b.querySelector('h1').focus();}},
+ bucket(v){S.f.b=v;S.f.n=8;const y=scrollY;render('b-'+v);scrollTo(0,y);},
+ more(){const n=S.f.n;S.f.n+=16;refreshPlan();document.querySelectorAll('#list .course button')[n]?.focus();},
+ add(k,b){const c=BY[k];S.plan.push({k,b:b||S.f.b,cr:c.cr??3,when:''});if(S.year)schedule(S.plan,S.year,new Date(),k);const w=S.plan.at(-1).when;refreshPlan('add-'+k);say(`${c.c} added${w?` to ${termName(w)}`:''}`);},
+ drop(k){const i=S.plan.findIndex(x=>x.k===k);if(i<0)return;const c=info(S.plan[i]),prev=copyPlan();S.plan.splice(i,1);refreshPlan('add-'+k);say(`${c.c} removed`,prev);},
+ addto(k){A.add(k,BY[k].b[0]);},
+ undo(){if(!before)return;S.plan=before;before=null;refreshPlan();say('Undone');},
+ show(k){edK=k;ed.innerHTML=editHTML(k);ed.showModal();},
+ close(){ed.close();},
+ remove(){const k=edK;ed.close();A.drop(k);$('#board h2')?.focus({preventScroll:true});},
+ clear(){const prev=copyPlan();S.plan=[];refreshPlan();scrollTo(0,0);$('main h1').focus({preventScroll:true});say('Plan cleared',prev);},
+ length(v){S.len=v;render('d-'+v);},
+ compare(v){[S.path,S.cmp]=v.split(',');render('top');},
+ choose(v){S.path=v;S.cmp='';render('top');},
+ copydraft(){copy(plain(draft(S.len)));},copysum(){copy(summaryText());},print(){window.print();},
+ reset(){if(confirm('Clear your answers, course plan and story? You cannot undo this.')){S=fresh();render('top');}}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v);else if(e.target===ed)ed.close();});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='cmp'){S.cmp=t.value;const y=scrollY;render('cmp');scrollTo(0,y);}
+ if(t.id==='sd'&&t.value){S.path=t.value;S.f.n=8;$('#list').innerHTML=listHTML();save();}
+ if(t.id==='ft'||t.id==='fw'){S.f[t.id==='ft'?'track':'term']=t.value;S.f.n=8;$('#list').innerHTML=listHTML();}
+ if(t.dataset.e){hush();const i=S.plan.find(x=>x.k===edK);let v=t.value;if(t.dataset.e==='cr'){v=Math.round(parseFloat(v)*2)/2;v=Math.min(+t.max,Math.max(.5,v||.5));}i[t.dataset.e]=v;if(i.k==='MDP'&&i.b==='pip')i.cr=Math.min(3,i.cr);refreshPlan();ed.innerHTML=editHTML(edK);document.getElementById(t.id)?.focus();}
+});
+document.addEventListener('keydown',e=>{if(S.view==='quiz'&&!picking&&/^[1-5]$/.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&QS[S.q].o[e.key-1])A.pick(e.key-1);});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='fq'){S.f.q=t.value;S.f.n=8;$('#list').innerHTML=listHTML();}if(t.dataset.s){S.story[t.dataset.s]=t.value;$('#drafts').innerHTML=draft(S.len);save();}});
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='own')return;e.preventDefault();const c=$('#oc').value.trim().toUpperCase(),n=$('#on').value.trim();if(!c)return;
+ const hit=COURSES.find(x=>(x.c===c||(x.al||[]).includes(c))&&x.b.includes(S.f.b));
+ if(hit){S.f.q=c;render('fq');say(`${c} is on the approved list`);return;}
+ const k='own:'+c;if(S.plan.some(i=>i.k===k)){say(`${c} is already in your plan`);return;}
+ S.plan.push({k,own:1,c,n,b:S.f.b,cr:3,when:''});e.target.reset();refreshPlan();say(`${c} added`);});
+document.addEventListener('toggle',e=>{if(e.target.id==='courses')S.f.open=e.target.open;},true);
+render();
+</script>
+</body>
+</html>
