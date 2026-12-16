@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s), main=$('#main');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STORE='bme-pathways-v2';
-const fresh=()=>({view:'home',year:'',q:0,ans:QS.map(()=>[]),path:'',cmp:'',plan:[],story:{},len:'short',f:{b:'ee',track:'',term:'',q:'',n:8,open:false}});
+const fresh=()=>({view:'home',year:'',q:0,ans:QS.map(()=>[]),path:'',chose:false,cmp:'',plan:[],story:{},len:'short',f:{b:'ee',track:'',term:'',q:'',n:8,open:false}});
 let S=fresh();
 // Kept for this tab only, so a refresh is safe and every new visit starts blank.
 try{localStorage.removeItem(STORE);}catch(e){}
@@ -31,7 +31,7 @@ const V={
 home(){const fin=finished(),i=S.q,n=S.ans.filter(a=>a.length).length;
  return `<div class="wrap hero"><div><h1 tabindex="-1">Find a BME career that fits, then plan your depth courses</h1>
  <p class="lead">${fin?'Your answers and plan stay here until you close this tab':'Answer eight quick questions. You get your closest career paths and a draft plan for all 21 depth credits.'}</p>
- ${fin?`<div class="row"><button class="btn" data-a="go" data-v="${S.plan.length?'plan':'paths'}">${S.plan.length?'Open your plan':'See your careers'}</button><button class="txt" data-a="reset">Start over</button></div>`:`<button class="txt" data-a="go" data-v="plan">${S.plan.length?'Open your plan':'I already know my path'}</button>${n?' <button class="txt" style="margin-left:20px" data-a="reset">Start over</button>':''}`}</div>
+ ${fin?`<div class="row"><button class="btn" data-a="go" data-v="${S.plan.length?'plan':'paths'}">${S.plan.length?'Open your plan':'See your careers'}</button><button class="txt" data-a="reset">Start over</button></div>`:`${S.ans.some(a=>a.length)?'<button class="txt" data-a="reset">Start over</button>':''}`}</div>
  ${fin?`<section aria-label="Your careers"><h2 class="s">Your closest career paths</h2>${ranked(score(S.ans),score(S.ans)[0].k)}</section>`
  :`<section class="first" aria-label="Question ${i+1}"><p class="soft small">Question ${i+1} of 8</p><h2>${QS[i].t}</h2>${optsHTML(i)}${actsHTML()}</section>`}</div>`;},
 
@@ -164,14 +164,17 @@ function summaryText(){const a=audit(S.plan),L=['BME plan to bring to advising',
  for(const b in BUCKETS){L.push('',`${BUCKETS[b].n}: ${a[b]} of ${BUCKETS[b].need}`);S.plan.filter(i=>i.b===b).forEach(i=>{const c=info(i);L.push(`- ${c.c} ${c.n}, ${i.cr} credits${c.cr==null?' (unconfirmed)':''}, ${termName(i.when).toLowerCase().replace(/^(fall|winter)/,m=>m[0].toUpperCase()+m.slice(1))}`);});}
  L.push('','Questions to ask');questions(S.plan,a).forEach(q=>L.push('- '+q));return L.join('\n');}
 
-function nav(){const v=S.view==='story'?'summary':S.view;$('#nav').innerHTML=Object.entries(VIEWS).map(([k,n],i)=>`<button data-a="go" data-v="${k}"${v===k?' aria-current="page"':''}><span>${i+1}</span>${n}</button>`).join('');}
-function render(focus){if(!V[S.view])S.view='home';main.innerHTML=V[S.view]();nav();save();
+// Each step opens once the one before it is done. Returns what is still missing, or '' when open.
+function locked(v){if(v==='home'||v==='quiz')return '';if(!finished())return 'Answer all eight questions first';if(v==='paths')return '';
+ if(!S.chose&&!S.plan.length)return 'Choose a career path first';return v!=='plan'&&!S.plan.length?'Add courses to your plan first':'';}
+function nav(){const v=S.view==='story'?'summary':S.view;$('#nav').innerHTML=Object.entries(VIEWS).map(([k,n],i)=>{const why=locked(k);return `<button data-a="go" data-v="${k}"${v===k?' aria-current="page"':''}${why?` aria-disabled="true" title="${why}"`:''}><span>${i+1}</span>${n}</button>`;}).join('');}
+function render(focus){if(!V[S.view]||locked(S.view))S.view='home';main.innerHTML=V[S.view]();nav();save();
  if(focus==='top'){scrollTo(0,0);const h=main.querySelector('[tabindex="-1"]');if(h)h.focus({preventScroll:true});$('#nav [aria-current]')?.scrollIntoView({block:'nearest',inline:'center'});}
  else if(focus)document.getElementById(focus)?.focus({preventScroll:true});}
-function go(v){two=false;hush();S.view=v;if((v==='quiz'||v==='home')&&!finished()){const i=S.ans.findIndex(a=>!a.length);S.q=i;}two=S.ans[S.q].length===2;render('top');}
+function go(v){const why=locked(v);if(why){say(why);return;}two=false;hush();S.view=v;if((v==='quiz'||v==='home')&&!finished()){const i=S.ans.findIndex(a=>!a.length);S.q=i;}two=S.ans[S.q].length===2;render('top');}
 function refreshPlan(focus){if(S.view!=='plan'){const y=scrollY;render(focus);scrollTo(0,y);return;}
  const el=$('#courses');el.querySelector('summary').textContent=S.plan.length?'Add or swap a course':'Choose courses myself';const y=el.getBoundingClientRect().top;$('#top').innerHTML=planTop();$('#board').innerHTML=boardHTML();
- $('#list').innerHTML=listHTML();if(y<innerHeight/2)scrollBy(0,el.getBoundingClientRect().top-y);save();if(focus)document.getElementById(focus)?.focus({preventScroll:true});}
+ $('#list').innerHTML=listHTML();nav();if(y<innerHeight/2)scrollBy(0,el.getBoundingClientRect().top-y);save();if(focus)document.getElementById(focus)?.focus({preventScroll:true});}
 const ed=$('#ed');let edK='';
 ed.addEventListener('close',()=>{document.getElementById(blkId(edK))?.focus();});
 
@@ -187,7 +190,7 @@ const A={
  back(){S.q--;A.show1();},
  edit(v){S.q=+v;S.view='quiz';A.show1();},
  path(v){S.path=v;S.cmp='';if(S.view!=='paths'){S.view='paths';render('top');return;}const y=scrollY;render('lane-'+v);scrollTo(0,y);const h=$('#pathh');if(h.getBoundingClientRect().top>innerHeight*.75){h.scrollIntoView();h.focus({preventScroll:true});}},
- planfor(v){S.path=v;S.cmp='';S.view='plan';S.f.track='';render('top');},
+ planfor(v){S.path=v;S.chose=true;S.cmp='';S.view='plan';S.f.track='';render('top');},
  draft(y){const k=$('#sd')?$('#sd').value:path();if(!k){$('#sd').focus();say('Choose a career path first');return;}const prev=copyPlan();S.path=k;S.year=y;S.plan=draftPlan(prev,k,y);const n=S.plan.length-prev.length;S.f.open=false;render('top');say(`${n} ${n===1?'course':'courses'} added`,prev);},
  fill(){if(path()&&S.year)A.draft(S.year);else{const b=$('#top');b.innerHTML=startHTML('We keep your courses and fill in the rest');b.querySelector('h1').focus();}},
  bucket(v){S.f.b=v;S.f.n=8;const y=scrollY;render('b-'+v);scrollTo(0,y);},
