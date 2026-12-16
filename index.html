@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
 /* White page, black type. Pastel yellow and blue only mark a selection or a requirement. */
-:root{--ink:#000;--soft:#636363;--line:#E6E6E6;--edge:#8C8C8C;--wash:#F6F6F6;--yellow:#FFE99A;--blue:#BFDCF8;--grey:#E8E8E8;--r:8px;--ease:cubic-bezier(.22,1,.36,1);color-scheme:light}
+:root{--ink:#000;--soft:#636363;--line:#E6E6E6;--edge:#8C8C8C;--wash:#F6F6F6;--yellow:#FFE99A;--blue:#BFDCF8;--grey:#E8E8E8;--tint:#FFFAE6;--r:8px;--ease:cubic-bezier(.22,1,.36,1);color-scheme:light}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;accent-color:#000}
 body{margin:0;background:#fff;color:var(--ink);font:400 1rem/1.5 'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;min-height:100vh;display:flex;flex-direction:column}
@@ -51,23 +51,23 @@ th,td{text-align:left;padding:12px 16px 12px 0;border-bottom:1px solid var(--lin
 .top .wrap{display:flex;align-items:center;gap:24px;min-height:72px}
 .brand{background:none;border:0;padding:8px 0;margin-right:auto;font-weight:600;white-space:nowrap}
 .nav{display:flex;gap:24px}.nav button{background:none;border:0;padding:0;min-height:44px;color:var(--soft);font-size:.9375rem;transition:color .15s var(--ease)}
-.nav button:hover{color:#000}.nav button[aria-disabled=true]{color:#A3A3A3;cursor:not-allowed}.nav span{font-size:.8125rem;margin-right:6px;font-variant-numeric:tabular-nums}.nav button[aria-current]{color:#000;font-weight:500;box-shadow:inset 0 -2px #000}
+.nav button:hover{color:#000}.nav button[aria-disabled=true]{color:#A3A3A3;cursor:not-allowed}.nav span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:.8125rem;margin-right:6px;background:var(--wash);transition:background-color .15s var(--ease)}.nav .done{background:var(--blue);color:#000}.nav [aria-current] span{background:var(--yellow);color:#000}.nav button[aria-current]{color:#000;font-weight:500;}
 
 .rank-l button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;width:100%;padding:12px;background:none;border:0;border-radius:var(--r);text-align:left;transition:background-color .15s var(--ease)}
-.rank-l{margin-inline:-12px}.rank-l button:hover,.rank-l button[aria-pressed=true]{background:var(--wash)}.rank-l b{font-weight:400;font-variant-numeric:tabular-nums}.rank-l [aria-pressed=true] :is(span,b){font-weight:600}
-.rank-l i{grid-column:1/-1;height:12px;border-radius:0 4px 4px 0;background:var(--wash);box-shadow:inset 0 0 0 1px var(--line)}.rank-l u{display:block;height:100%;border-radius:0 4px 4px 0;background:#BDBDBD;min-width:3px}.rank-l li:first-child u{background:var(--yellow);box-shadow:inset 0 0 0 1px #000}
+.rank-l{margin-inline:-12px}.rank-l button:hover,.rank-l button[aria-pressed=true]{background:var(--tint)}.rank-l b{font-weight:400;font-variant-numeric:tabular-nums}.rank-l [aria-pressed=true] :is(span,b){font-weight:600}
+.rank-l i{grid-column:1/-1;height:12px;border-radius:0 4px 4px 0;background:var(--wash);box-shadow:inset 0 0 0 1px var(--line)}.rank-l u{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--blue);min-width:3px}.rank-l li:first-child u{background:var(--yellow);box-shadow:inset 0 0 0 1px #000}
 .rank-l :is(button:hover,[aria-pressed=true]) i{background:#fff}
 
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:80px;align-items:center;min-height:min(720px,calc(100svh - 160px));padding-block:40px 64px}.first h2{margin-top:4px}.first .opts{margin:20px 0 0}.first .acts{margin-top:20px}.hero h2.s{margin-bottom:12px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:80px;align-items:center;min-height:min(720px,calc(100svh - 160px));padding-block:40px 64px}.first .prog{margin-bottom:16px}.first .opts{margin:20px 0 0}.first .acts{margin-top:20px}.hero h2.s{margin-bottom:12px}
 .hero h1{font-size:clamp(2.375rem,4.4vw,3.5rem);line-height:1.06;letter-spacing:-.035em}.hero p.lead{font-size:1.125rem;color:var(--soft);margin:24px 0 32px;max-width:42ch}
 
 .quiz{max-width:688px;padding-block:40px 96px}
 .prog{display:flex;align-items:center;gap:16px;font-size:.875rem;color:var(--soft);font-variant-numeric:tabular-nums;margin-bottom:40px;min-height:44px}
-.prog div{flex:1;height:2px;background:var(--line)}.prog i{display:block;height:2px;background:#000}
+.prog div{flex:1;height:8px;border-radius:4px;background:var(--wash);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}.prog i{display:block;height:8px;border-radius:4px;background:var(--yellow)}
 .quiz h1{font-size:2rem}.quiz h1+p{margin-top:8px}
 .opts{margin:32px 0 16px;display:grid;gap:8px}
 .opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;min-height:56px;padding:16px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--r);transition:border-color .15s var(--ease),background-color .15s var(--ease)}
-.opt:hover{border-color:#000}
+.opt:hover{border-color:#000;background:var(--tint)}
 .opt[data-r="1"]{background:var(--yellow);border-color:#000}.opt[data-r="2"]{background:var(--blue);border-color:#000}
 .rank{font-size:.875rem;font-weight:500}
 .acts{display:flex;align-items:center;gap:24px;margin-top:32px}
@@ -90,8 +90,8 @@ th,td{text-align:left;padding:12px 16px 12px 0;border-bottom:1px solid var(--lin
 .lanes{display:grid;grid-template-columns:repeat(var(--n),minmax(144px,1fr));gap:24px;overflow-x:auto;padding-bottom:4px}
 .lane h3{display:flex;justify-content:space-between;gap:8px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #000;font-size:.9375rem;white-space:nowrap}.lane h3 span{font-weight:400;color:var(--soft);font-variant-numeric:tabular-nums}
 .blk{display:grid;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:8px;font-size:.9375rem;line-height:1.4;transition:border-color .15s var(--ease)}
-.blk:hover{border-color:#000}.blk:focus-visible{outline-offset:-2px}.blk small{display:flex;align-items:center;gap:6px;color:var(--soft);font-size:.8125rem;margin-top:8px}.blk small i{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
-.blk em{font-style:normal;font-size:.8125rem;font-weight:500;width:fit-content;background:var(--yellow);border-radius:4px;padding:2px 6px;margin-top:8px}
+.blk:hover{border-color:#000}.blk:focus-visible{outline-offset:-2px}.blk small{display:flex;align-items:center;gap:8px;color:var(--soft);font-size:.8125rem;margin-top:8px}.blk i{font-style:normal;color:#000;border-radius:4px;padding:1px 6px}.blk i.pip{color:#fff}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.blk em{font-style:normal;font-size:.8125rem;font-weight:500;text-decoration:underline;text-underline-offset:3px;margin-top:8px}
 .under{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 24px;margin-top:12px}
 .add{margin-top:40px}.add>summary{text-decoration:none;padding:0 20px}.add>p{margin:24px 0 8px}.off{margin-top:24px}
 .filters{display:grid;grid-template-columns:minmax(0,1fr) 224px 144px;gap:12px;margin:20px 0 8px}
@@ -103,7 +103,7 @@ th,td{text-align:left;padding:12px 16px 12px 0;border-bottom:1px solid var(--lin
 dialog{width:min(440px,calc(100vw - 32px));border:0;border-radius:12px;padding:24px;color:#000;box-shadow:0 16px 48px rgba(0,0,0,.18)}dialog::backdrop{background:rgba(0,0,0,.32)}
 dialog[open]{animation:up .2s var(--ease)}@keyframes up{from{opacity:0;transform:translateY(8px)}}
 dialog h2{font-size:1.25rem}dialog .grid{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:16px 12px;margin:20px 0}dialog .grid .wide{grid-column:1/-1}
-dialog .notes{display:grid;gap:8px;padding:12px;border-radius:var(--r);background:var(--wash);font-size:.875rem;margin-bottom:20px}
+dialog .notes{display:grid;gap:8px;padding:12px;border-radius:var(--r);background:var(--tint);font-size:.875rem;margin-bottom:20px}
 dialog .row{justify-content:space-between}
 
 .story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;margin-top:40px;align-items:start}
@@ -122,7 +122,7 @@ dialog .row{justify-content:space-between}
 @media screen and (max-width:960px){.said{padding-right:4px}.hero,.story{gap:48px}.split{grid-template-columns:280px minmax(0,1fr);gap:40px}}
 @media screen and (max-width:760px){
  .wrap{padding-inline:16px}.sec{padding-block:24px 64px}h1,.sheet h1{font-size:1.875rem}.quiz h1,.bar h2{font-size:1.625rem}
- .top .wrap{flex-wrap:wrap;gap:0;padding-top:8px}.brand{flex:1 0 100%;text-align:left}.nav{flex:1;gap:0;justify-content:space-between;border-bottom:1px solid var(--line)}.nav button{font-size:.875rem}
+ .top .wrap{flex-wrap:wrap;gap:0;padding-top:8px}.brand{flex:1 0 100%;text-align:left}.nav{flex:1;gap:0;justify-content:space-between;border-bottom:1px solid var(--line)}.nav button{font-size:.8125rem}.nav span{width:18px;height:18px;font-size:.75rem;margin-right:4px}
  .hero,.split,.story,.cmp,.sheet-g{grid-template-columns:minmax(0,1fr);gap:40px}.hero{min-height:0;padding-block:40px 48px}.sheet-g{gap:32px}
  .quiz{padding-block:24px 64px}.prog{margin-bottom:32px}.opts{margin-top:24px}.opt{gap:4px 12px}
  .bar{flex-direction:column;align-items:stretch}.pick select{width:100%}
@@ -665,7 +665,7 @@ home(){const fin=finished(),i=S.q,n=S.ans.filter(a=>a.length).length;
  <p class="lead">${fin?'Your answers and plan stay here until you close this tab':'Answer eight quick questions. You get your closest career paths and a draft plan for all 21 depth credits.'}</p>
  ${fin?`<div class="row"><button class="btn" data-a="go" data-v="${S.plan.length?'plan':'paths'}">${S.plan.length?'Open your plan':'See your careers'}</button><button class="txt" data-a="reset">Start over</button></div>`:`${S.ans.some(a=>a.length)?'<button class="txt" data-a="reset">Start over</button>':''}`}</div>
  ${fin?`<section aria-label="Your careers"><h2 class="s">Your closest career paths</h2>${ranked(score(S.ans),score(S.ans)[0].k)}</section>`
- :`<section class="first" aria-label="Question ${i+1}"><p class="soft small">Question ${i+1} of 8</p><h2>${QS[i].t}</h2>${optsHTML(i)}${actsHTML()}</section>`}</div>`;},
+ :`<section class="first" aria-label="Question ${i+1}"><div class="prog"><div aria-hidden="true"><i style="width:${(i+1)/QS.length*100}%"></i></div><span>Question ${i+1} of 8</span></div><h2>${QS[i].t}</h2>${optsHTML(i)}${actsHTML()}</section>`}</div>`;},
 
 quiz(){const q=QS[S.q],a=S.ans[S.q];
  return `<div class="wrap quiz"><div class="prog">${S.q?'<button class="txt" data-a="back">Back</button>':''}<div aria-hidden="true"><i style="width:${(S.q+1)/QS.length*100}%"></i></div><span>${S.q+1} of ${QS.length}</span></div>
@@ -706,7 +706,7 @@ summary(){const a=audit(S.plan),fin=finished(),R=score(S.ans),k=path(),qs=questi
  return `<div class="wrap sec sheet"><div class="sheet-h"><div><h1 tabindex="-1">BME plan for advising</h1><p class="soft" style="margin-top:4px">${[S.year?YEARS[S.year]:'',new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})].filter(Boolean).join(', ')}</p></div>
  <div class="row noprint"><button class="txt" data-a="copysum">Copy as text</button><button class="btn" data-a="print">Print or save as PDF</button></div></div>
  <section class="sheet-g"><div><h2 class="s">Career path</h2>${fin?`<table><tbody>${R.slice(0,3).map(r=>`<tr><td>${PATHS[r.k].n}${r.k===k?' (exploring)':''}</td><td class="num">${r.pct}%</td></tr>`).join('')}</tbody></table>`:`<p>${k?`Exploring ${low(k)}.`:'Not chosen yet.'} <button class="txt noprint" data-a="go" data-v="quiz">${started()?'Finish':'Answer'} the questions</button></p>`}</div>
- <div><h2 class="s">${a.total} of 21 credits planned${Object.keys(BUCKETS).some(a.pending)?', some awaiting approval':''}</h2><table><tbody>${Object.entries(BUCKETS).map(([b,x])=>`<tr><td>${x.n}${b==='ee'?` <span class="soft">(${a.bme} BIOMEDE, minimum 6)</span>`:''}</td><td class="num">${a[b]} of ${x.need}</td></tr>`).join('')}</tbody></table></div></section>
+ <div><h2 class="s">${a.total} of 21 credits planned${Object.keys(BUCKETS).some(a.pending)?', some awaiting approval':''}</h2><table><tbody>${Object.entries(BUCKETS).map(([b,x])=>`<tr><td><i class="dot ${b}" aria-hidden="true"></i>${x.n}${b==='ee'?` <span class="soft">(${a.bme} BIOMEDE, min 6)</span>`:''}</td><td class="num">${a[b]} of ${x.need}</td></tr>`).join('')}</tbody></table></div></section>
  <section><h2 class="s">Courses</h2>${S.plan.length?`<table class="by"><thead><tr><th scope="col">Course</th><th scope="col">Requirement</th><th scope="col">Term</th><th scope="col" class="num">Credits</th></tr></thead><tbody>${sortedPlan().map(i=>{const c=info(i);return `<tr><td><span class="code">${esc(c.c)}</span> ${esc(c.n)}</td><td>${BUCKETS[i.b].n}</td><td>${termName(i.when)}</td><td class="num">${i.cr}${c.cr==null?'*':''}</td></tr>`;}).join('')}</tbody></table>${S.plan.some(i=>info(i).cr==null)?'<p class="small soft" style="margin-top:8px">* Credits entered by hand or assumed. Check them in the course guide.</p>':''}`:'<p>No courses yet. <button class="txt noprint" data-a="go" data-v="plan">Open your plan</button></p>'}</section>
  <section><h2 class="s">Questions to ask</h2><ul class="ask">${qs.map(q=>`<li>${esc(q)}</li>`).join('')||'<li>Does this plan meet every depth requirement?</li>'}</ul></section>
  ${Object.values(S.story).some(v=>v&&v.trim())?`<section><h2 class="s">Why BME</h2><p class="measure">${draft('short',false)}</p><button class="txt noprint" data-a="go" data-v="story">Edit</button></section>`:`<section class="noprint"><h2 class="s">Why BME</h2><p class="soft">Interviewers and advisors often ask. Finish four sentences and get a short answer you can add here.</p><button class="txt" data-a="go" data-v="story">Write my answer</button></section>`}
@@ -743,7 +743,7 @@ function boardHTML(){if(!S.plan.length)return '';
  const mid=sched.length?all.filter(t=>rank(t)>=rank(sched[0])&&rank(t)<=rank(sched.at(-1))):[];
  const lanes=[...(used.includes('')?['']:[]),...(used.includes('taken')?['taken']:[]),...mid];
  return `<h2 class="sr" tabindex="-1">Courses by term</h2><div class="lanes" style="--n:${lanes.length}">${lanes.map(t=>{const l=S.plan.filter(i=>i.when===t),n=l.reduce((x,i)=>x+i.cr,0);
- return `<section class="lane" aria-label="${termName(t)}"><h3>${termName(t)}<span>${n?`${n} cr`:''}</span></h3>${l.map(i=>{const c=info(i);return `<button class="blk" id="${blkId(i.k)}" data-a="show" data-v="${esc(i.k)}" aria-haspopup="dialog"><b>${esc(c.c)}</b><span>${esc(c.n)}</span><small><i class="${i.b}"></i>${TAG[i.b]}, ${i.cr} cr</small>${needs(i)?'<em>Needs a look</em>':''}</button>`;}).join('')}${t&&t!=='taken'&&n>12?'<p class="small">That is a lot of depth courses for one term.</p>':''}</section>`;}).join('')}</div>`;}
+ return `<section class="lane" aria-label="${termName(t)}"><h3>${termName(t)}<span>${n?`${n} cr`:''}</span></h3>${l.map(i=>{const c=info(i);return `<button class="blk" id="${blkId(i.k)}" data-a="show" data-v="${esc(i.k)}" aria-haspopup="dialog"><b>${esc(c.c)}</b><span>${esc(c.n)}</span><small><i class="${i.b}">${TAG[i.b]}</i>${i.cr} cr</small>${needs(i)?'<em>Needs a look</em>':''}</button>`;}).join('')}${t&&t!=='taken'&&n>12?'<p class="small">That is a lot of depth courses for one term.</p>':''}</section>`;}).join('')}</div>`;}
 
 function auditHTML(){const a=audit(S.plan);
  const msg={ee:a.ok.ee?'Covered':a.bme<6?`Needs ${6-a.bme} more BIOMEDE credits, 300-level or higher`:'BIOMEDE minimum met',
@@ -799,7 +799,7 @@ function summaryText(){const a=audit(S.plan),L=['BME plan to bring to advising',
 // Each step opens once the one before it is done. Returns what is still missing, or '' when open.
 function locked(v){if(v==='home'||v==='quiz')return '';if(!finished())return 'Answer all eight questions first';if(v==='paths')return '';
  if(!S.chose&&!S.plan.length)return 'Choose a career path first';return v!=='plan'&&!S.plan.length?'Add courses to your plan first':'';}
-function nav(){const v=S.view==='story'?'summary':S.view;$('#nav').innerHTML=Object.entries(VIEWS).map(([k,n],i)=>{const why=locked(k);return `<button data-a="go" data-v="${k}"${v===k?' aria-current="page"':''}${why?` aria-disabled="true" title="${why}"`:''}><span>${i+1}</span>${n}</button>`;}).join('');}
+function nav(){const v=S.view==='story'?'summary':S.view;$('#nav').innerHTML=Object.entries(VIEWS).map(([k,n],i)=>{const why=locked(k);return `<button data-a="go" data-v="${k}"${v===k?' aria-current="page"':''}${why?` aria-disabled="true" title="${why}"`:''}><span${{quiz:finished(),paths:S.chose||S.plan.length,plan:S.plan.length&&audit(S.plan).total===21}[k]?' class="done"':''}>${i+1}</span>${n}</button>`;}).join('');}
 function render(focus){if(!V[S.view]||locked(S.view))S.view='home';main.innerHTML=V[S.view]();nav();save();
  if(focus==='top'){scrollTo(0,0);const h=main.querySelector('[tabindex="-1"]');if(h)h.focus({preventScroll:true});$('#nav [aria-current]')?.scrollIntoView({block:'nearest',inline:'center'});}
  else if(focus)document.getElementById(focus)?.focus({preventScroll:true});}
